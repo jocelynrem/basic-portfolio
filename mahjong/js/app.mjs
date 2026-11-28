@@ -852,11 +852,20 @@ function renderTableTools(){
  $('#table-discards').hidden=s.phase==='matchEnded'||!s.discards.length;
  if(!passingTiles)return;
  applyCharlestonGuidePreference();
- const step=s.phase==='charleston'?`${s.passRound}-${s.passStep}`:s.phase;
+ const step=s.phase==='charleston'?`${s.passRound}-${s.passStep}`:s.phase==='courtesyChoice'?'courtesy':s.phase;
  for(const label of document.querySelectorAll('[data-charleston-step]')){
-  if(label.dataset.charlestonStep===step)label.setAttribute('aria-current','step');
+  const key=label.dataset.charlestonStep;
+  if(key===step)label.setAttribute('aria-current','step');
   else label.removeAttribute('aria-current');
+  const [round,index]=key.split('-').map(Number);
+  const complete=round===1&&(s.phase!=='charleston'||s.passRound===2||index<s.passStep)
+   ||round===2&&s.passRound===2&&(s.phase!=='charleston'||index<s.passStep);
+  label.classList.toggle('is-complete',complete);
  }
+ const current=step==='charlestonChoice'?'Pause: start the optional second Charleston or stop and go to the courtesy pass.'
+  :step==='courtesy'?'Courtesy pass: exchange 0 to 3 tiles with the opposite player.'
+  :`${s.passRound===1?'First':'Second'} Charleston: pass ${s.passRound===1?['Right','Opposite','Left'][s.passStep]:['Left','Opposite','Right'][s.passStep]}.`;
+ if($('#charleston-current').textContent!==current)$('#charleston-current').textContent=current;
 }
 function scheduleBot(){clearTimeout(botTimer);if(modal.open||(s.guidedPlay&&$('#coach-questions').open))return;if(s.phase==='wallSetup'){botTimer=setTimeout(()=>{if(s.setupStep<=s.wallIndex)s.setupStep++;else G.finishSetup(s);render();},s.setupStep===0?900:1800);return;}if(s.phase==='wallPush'){botTimer=setTimeout(()=>{finishWallPush(s);render();},1800);return;}if(s.turn!==0&&['draw','discard'].includes(s.phase))botTimer=setTimeout(()=>{G.botStep(s);selected.clear();playSound();render();},1100);}
 function charlestonHelp(){show('Charleston rules',`<p>Everyone exchanges tiles at the same time. Your right is Mabel, across is Rose, and left is June. You keep the same number of tiles on your rack after every pass.</p><div class="lesson-sequence"><strong>1. First Charleston · required</strong><span>RIGHT → ACROSS → LEFT</span><p>Choose 3 unwanted tiles each time. The third pass (left) allows a blind pass.</p><strong>2. Second Charleston · optional</strong><span>LEFT → ACROSS → RIGHT</span><p>Any player can stop before this round begins. Once begun, complete all 3 passes. The final right pass allows a blind pass.</p><strong>3. Courtesy pass · optional</strong><span>ACROSS · 0, 1, 2, OR 3 TILES</span><p>You exchange with Rose across the table. Mabel and June make their own agreement. Here, Rose accepts your choice; Mabel and June agree on 3 each.</p></div><h3>What is a blind pass?</h3><p>On the first left or final right, you can keep more of your rack. Select fewer than 3 of your own tiles. The rest are taken from the packet coming to you and passed onward <strong>without looking</strong>. Select none to pass all 3 incoming tiles unseen.</p><p><strong>Never pass jokers.</strong> Our arrows show the route; received tiles have a small NEW marker. The next pass is ready automatically. Unseen tiles stay face down.</p><div class="modal-actions">${btn('Back to the table','close')}${btn('See card rules','card-rules','outline')}</div>`,'');}
@@ -1176,7 +1185,7 @@ function setCharlestonGuideOpen(open){
  charlestonToggle.setAttribute('aria-expanded',String(open));
 }
 function applyCharlestonGuidePreference(){
- const open=guidePreference?guidePreference==='open':!(s.guidedPlay&&innerWidth<680);
+ const open=guidePreference==='open';
  setCharlestonGuideOpen(open);
 }
 charlestonToggle.addEventListener('click',()=>{

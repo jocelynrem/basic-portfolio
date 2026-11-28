@@ -9,7 +9,7 @@
  <link rel="manifest" href="./manifest.webmanifest?v=parlor-palette-1" crossorigin="use-credentials">
  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
  <link rel="stylesheet" href="./palette.css?v=softer-blue-1">
- <link rel="stylesheet" href="style.css?v=shared-round-results-1">
+ <link rel="stylesheet" href="style.css?v=charleston-route-1">
  <link rel="stylesheet" href="../assets/portfolio-return.css?v=3">
 </head>
 <body>
@@ -36,13 +36,21 @@
    <section class="play-area" aria-label="Mahjong game">
     <div class="game-column">
     <div class="charleston-info" id="charleston-info" hidden>
-     <button class="text-button charleston-toggle" id="charleston-toggle" aria-expanded="true" aria-controls="charleston-guide">Charleston<span class="charleston-chevron" aria-hidden="true"></span></button>
-     <div class="charleston-guide" id="charleston-guide">
-      <div class="charleston-steps">
-       <span><span data-charleston-step="1-0">Right</span> → <span data-charleston-step="1-1">Across</span> → <span data-charleston-step="1-2">Left</span></span>
-       <span>Optional: <span data-charleston-step="2-0">Left</span> → <span data-charleston-step="2-1">Across</span> → <span data-charleston-step="2-2">Right</span></span>
-       <span data-charleston-step="courtesy">Courtesy: across, 0–3</span>
-      </div>
+     <button type="button" class="text-button charleston-toggle" id="charleston-toggle" aria-label="Charleston passing order" aria-describedby="charleston-current charleston-order" aria-expanded="false" aria-controls="charleston-guide">
+      <span class="charleston-title">Charleston</span>
+      <span class="charleston-route" aria-hidden="true">
+       <span class="charleston-run"><span data-charleston-step="1-0">R</span><span data-charleston-step="1-1">O</span><span data-charleston-step="1-2">L</span></span>
+       <span class="charleston-pause" data-charleston-step="charlestonChoice" title="Option to stop after the first Left"><svg viewBox="0 0 16 16" focusable="false"><path d="M5.5 3.5v9m5-9v9"/></svg></span>
+       <span class="charleston-run"><span data-charleston-step="2-0">L</span><span data-charleston-step="2-1">O</span><span data-charleston-step="2-2">R</span></span>
+      </span>
+      <span class="charleston-chevron" aria-hidden="true"></span>
+     </button>
+     <span id="charleston-current" class="sr-only" role="status"></span>
+     <span id="charleston-order" class="sr-only">Right, Opposite, Left. Option to stop. Second Charleston: Left, Opposite, Right.</span>
+     <div class="charleston-guide" id="charleston-guide" hidden>
+      <p class="charleston-legend"><span><b>R</b> Right</span><span><b>O</b> Opposite</span><span><b>L</b> Left</span></p>
+      <p>Pause after the first Left: continue with the second Charleston or stop.</p>
+      <p data-charleston-step="courtesy">Courtesy pass: opposite, 0–3 tiles.</p>
       <button class="text-button charleston-help" data-action="charleston-help">How it works</button>
      </div>
     </div>
@@ -141,6 +149,6 @@
   </div>
  </template>
  <dialog id="modal" aria-labelledby="modal-title"><div class="modal-top"><span class="eyebrow" id="modal-eyebrow"></span><button class="icon-button" data-action="close" aria-label="Close dialog">×</button></div><div id="modal-content"></div></dialog>
- <script type="module" src="js/app.mjs?v=shared-round-results-1"></script>
+ <script type="module" src="js/app.mjs?v=charleston-route-1"></script>
 </body>
 </html>

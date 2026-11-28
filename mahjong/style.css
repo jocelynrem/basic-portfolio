@@ -150,28 +150,57 @@
 #table-center .discards{flex:1;min-height:0;max-height:none;gap:6px;align-items:flex-start;padding:3px 4px 9px;width:100%;background:none}
 .discards .tile.mini{width:36px;height:50px}.discards .tile.mini .tile-number{font-size:13px;left:3px;top:2px}.discards .tile.mini svg.tile-art{top:17px;height:calc(100% - 21px)}.discards .tile.mini:is(.honor,.flower,.joker) svg.tile-art{top:3px;height:calc(100% - 6px)}.discards .tile.latest-discard{width:42px;height:58px}
 .charleston-info {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 2px 12px;
+  display: block;
   margin: 0 0 6px;
   min-width: 0;
-  padding: 0 10px;
   border: 1px solid var(--parlor-rule);
-  border-radius: 5px;
+  border-radius: 7px;
   background: var(--parlor-paper);
   color: var(--parlor-muted);
   font-size: 0.75rem;
   line-height: 1.5;
 }
 .charleston-info[hidden], .charleston-guide[hidden] { display: none; }
-.charleston-info:has(.charleston-guide[hidden]) { width: max-content; }
-.charleston-guide { display: contents; }
-.charleston-steps { display: flex; flex-wrap: wrap; gap: 2px 12px; }
-.charleston-toggle { display: inline-flex; align-items: center; gap: 8px; }
-.charleston-info .text-button { min-height: 32px; font-size: inherit; }
-.charleston-help { margin-left: auto; }
+.charleston-info .text-button { min-height: 44px; font-size: inherit; }
+.charleston-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 6px 12px;
+  border-radius: 6px;
+  color: var(--parlor-link);
+}
+.charleston-toggle:hover { background: var(--parlor-cyan-wash); }
+.charleston-toggle:focus-visible { outline: 2px solid var(--parlor-focus); outline-offset: 2px; }
+.charleston-title { font-weight: 650; }
+.charleston-route, .charleston-run { display: inline-flex; align-items: center; gap: 4px; }
+.charleston-route { margin-left: auto; margin-right: 8px; }
+.charleston-run > span, .charleston-pause {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 5px;
+  color: var(--parlor-muted);
+  font-size: 15px;
+  font-weight: 650;
+}
+.charleston-run .is-complete { background: var(--parlor-mint-wash); color: var(--parlor-mint-ink); }
+.charleston-pause { margin: 0 4px; border: 1px dashed var(--parlor-control); }
+.charleston-pause svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.charleston-route [aria-current="step"] { background: var(--parlor-felt); color: var(--white); box-shadow: 0 0 0 1px var(--parlor-felt); }
+.charleston-route .charleston-pause[aria-current="step"] { background: var(--parlor-pink-wash); color: var(--parlor-pink-ink); border-style: solid; border-color: var(--parlor-pink-ink); box-shadow: none; }
+.charleston-guide { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; padding: 10px 12px; border-top: 1px solid var(--parlor-rule); }
+.charleston-guide p { grid-column: 1; margin: 0; }
+.charleston-guide [aria-current="step"] { color: var(--parlor-link); font-weight: 650; }
+.charleston-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.charleston-legend b { color: var(--parlor-link); margin-right: 3px; }
+.charleston-help { grid-column: 2; grid-row: 1 / 4; align-self: center; }
 .charleston-chevron {
+  flex: none;
   width: 6px;
   height: 6px;
   border-right: 2px solid;
@@ -179,12 +208,14 @@
   transform: translateY(-2px) rotate(45deg);
 }
 .charleston-toggle[aria-expanded="false"] .charleston-chevron { transform: rotate(-45deg); }
-@media (max-width: 600px) {
-  .charleston-steps { order: 1; flex-basis: 100%; padding-bottom: 5px; }
-}
-.charleston-info [aria-current="step"] {
-  color: var(--parlor-muted);
-  font-weight: 700;
+@media (max-width: 380px) {
+  .charleston-toggle { gap: 6px; padding-inline: 8px; }
+  .charleston-route { gap: 2px; margin-right: 2px; }
+  .charleston-run { gap: 2px; }
+  .charleston-run > span, .charleston-pause { width: 23px; height: 26px; font-size: 14px; }
+  .charleston-pause { margin-inline: 2px; }
+  .charleston-guide { gap: 3px; }
+  .charleston-help { grid-column: 1; grid-row: auto; justify-self: start; }
 }
 .table-tools{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .table-tools:has(.table-discards:not([hidden]),.opponent-move:not(:empty,.is-play-start)){margin-bottom:5px}
