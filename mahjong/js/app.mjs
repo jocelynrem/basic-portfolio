@@ -218,6 +218,8 @@ function difficultyStatus(){
 function showSettings(){
  const sections=[...new Set(G.CARD.map(c=>c.section))];
  const difficultyOptions=G.BOT_DIFFICULTIES.map(level=>`<option value="${level}" ${difficultyPreference===level?'selected':''}>${difficultyNames[level]}</option>`).join('');
+ const appearance=document.documentElement.dataset.appearance||'system';
+ const appearanceOptions=Object.entries({system:'System',light:'Light',dark:'Dark'}).map(([value,label])=>`<option value="${value}" ${appearance===value?'selected':''}>${label}</option>`).join('');
  const installed=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
  const installHelp=installed?'':`<details class="install-app">
   <summary>Install app</summary>
@@ -226,6 +228,7 @@ function showSettings(){
   <p>Open Mahjong from your Home Screen to play without the browser controls.</p>
  </details>`;
  show('Settings',`${installHelp}
+  <div class="settings-fields"><label>Appearance<select data-appearance-control>${appearanceOptions}</select></label></div>
   <div class="settings-fields difficulty-setting"><label>Bot difficulty<select name="bot-difficulty" aria-describedby="difficulty-status">${difficultyOptions}</select></label><p id="difficulty-status" aria-live="polite">${difficultyStatus()}</p></div>
   <div class="call-rules-setting">
    <label class="settings-check"><input id="legal-calls-only" type="checkbox" ${legalCallsOnly?'checked':''}>Only allow calls that fit the card</label>

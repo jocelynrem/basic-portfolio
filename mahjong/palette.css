@@ -1,4 +1,5 @@
 :root {
+  color-scheme: light;
   --gunmetal: #393d3f;
   --white: #fdfdff;
   --bubblegum-pink: #ff5d73;
@@ -6,30 +7,80 @@
   --mint-leaf: #65b891;
 
   --parlor-ink: #25292b;
+  --parlor-text: var(--gunmetal);
   --parlor-muted: #4c5b62;
   --parlor-felt: #244751;
   --parlor-mat: var(--gunmetal);
   --parlor-deep: #22353c;
   --parlor-link: #285763;
+  --parlor-button: #285763;
+  --parlor-button-hover: var(--parlor-deep);
   --parlor-cyan-ink: #294f78;
   --parlor-mint-ink: #24634d;
   --parlor-pink-ink: #a32146;
+  --parlor-filled-pink: var(--parlor-pink-ink);
   --parlor-action-pink: #b12f6d;
   --parlor-action-pink-hover: #942455;
   --parlor-flower-ink: #714265;
   --tile-face: #fff;
+  --tile-selected-face: var(--parlor-light-cyan);
+  --tile-missing-face: var(--parlor-light-cyan);
+  --tile-match-face: #e2f3e9;
+  --tile-match-ink: #24634d;
+  --tile-unused-face: var(--parlor-light-page);
   --tile-bam-ink: #3f7018;
   --tile-crak-ink: #973e36;
   --tile-dot-ink: #3e5b91;
   --tile-flower-ink: #d3416f;
   --tile-wind-ink: #4b4c58;
   --tile-joker-ink: #a22969;
-  --parlor-page: #eceff1;
+  --parlor-light-page: #eceff1;
+  --parlor-light-cyan: #e6f0f3;
+  --parlor-page: var(--parlor-light-page);
+  --parlor-surface: var(--white);
+  --parlor-surface-hover: var(--white);
   --parlor-paper: #f3f7f8;
-  --parlor-cyan-wash: #e6f0f3;
+  --parlor-cyan-wash: var(--parlor-light-cyan);
   --parlor-mint-wash: #e2f3e9;
   --parlor-pink-wash: #fde7ed;
   --parlor-rule: #b6cbd1;
   --parlor-control: #637c85;
   --parlor-focus: #163342;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --parlor-page: #11191e;
+  --parlor-surface: #1c2930;
+  --parlor-surface-hover: #344851;
+  --parlor-paper: #233239;
+  --parlor-mat: #19262b;
+  --parlor-ink: #edf4f6;
+  --parlor-text: var(--parlor-ink);
+  --parlor-muted: #b6c7cd;
+  --parlor-link: #aadce5;
+  --parlor-button: #2b6170;
+  --parlor-button-hover: #346e7d;
+  --parlor-cyan-ink: #afd6fa;
+  --parlor-mint-ink: #a7d9bc;
+  --parlor-pink-ink: #ffadc6;
+  --parlor-filled-pink: var(--parlor-action-pink);
+  --parlor-flower-ink: #edacd2;
+  --parlor-cyan-wash: #2b414b;
+  --parlor-mint-wash: #294137;
+  --parlor-pink-wash: #462e3b;
+  --parlor-rule: #526871;
+  --parlor-control: #83a1ac;
+  --parlor-focus: #aadce5;
+
+  --tile-face: #e0eaed;
+  --tile-selected-face: #bcdce5;
+  --tile-missing-face: #c5d2d8;
+  --tile-match-face: #cce1d6;
+  --tile-unused-face: #cbd7db;
+  --card-bam-ink: #b1d996;
+  --card-crak-ink: #ffb2a4;
+  --card-dot-ink: #acc9ff;
+  --card-flower-ink: #e7c084;
+  --card-honor-ink: #bdd7c7;
 }

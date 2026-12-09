@@ -7,8 +7,9 @@
  <meta name="description" content="Race through 6 Mahjong racks. Spot the closest card line, earn points for near misses, and review each hand.">
  <title>Rack Sprint · The Mahjong Parlor</title>
  <link rel="icon" href="../icons/flower.svg?v=teal-bloom-1" type="image/svg+xml">
- <link rel="stylesheet" href="../palette.css?v=softer-blue-1">
- <link rel="stylesheet" href="./style.css?v=pale-controls-1">
+ <script src="../js/appearance.js?v=dark-mode-1"></script>
+ <link rel="stylesheet" href="../palette.css?v=dark-mode-1">
+ <link rel="stylesheet" href="./style.css?v=dark-mode-1">
  <script type="module" src="./game.mjs?v=sprint-six-1"></script>
 </head>
 <body>
@@ -85,6 +86,15 @@
    <div id="review" class="review"></div>
   </section>
   <noscript><p>Rack Sprint needs JavaScript to deal the racks and score your choices.</p></noscript>
+  <footer class="sprint-settings">
+   <label>Appearance
+    <select data-appearance-control>
+     <option value="system">System</option>
+     <option value="light">Light</option>
+     <option value="dark">Dark</option>
+    </select>
+   </label>
+  </footer>
  </main>
  <dialog id="pause-dialog" class="pause-dialog" aria-labelledby="pause-heading">
   <h2 id="pause-heading">Sprint paused</h2>
