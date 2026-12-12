@@ -6,7 +6,6 @@ import {recommendHands,assessHand} from './recommendations.mjs?v=hand-outlook-1'
 import {discardAdvice,handComparison,selectionAdvice,spareTiles,suggestTiles,turnAdvice} from './coaching.mjs?v=coach-layout-1';
 import {readTable} from './defense.mjs?v=coach-layout-1';
 import {naturalTradeoff} from './natural-outlook.mjs?v=coach-layout-1';
-import {answerCoachQuestion} from './coach-questions.mjs?v=coach-layout-1';
 import {trackOutlook,pivotReason,holdVerdict} from './outlook.mjs?v=backup-discards-1';
 import {patternBlocks,notationBlocks} from './hand-groups.mjs?v=card-notation-1';
 import {placeJoker} from './joker-placement.mjs?v=wind-sort-1';
@@ -49,8 +48,7 @@ restorePracticeChoice(s);
 let selected=new Set(),pinned=G.CARD.some(c=>c.id===s.goalHandId)?s.goalHandId:null,goalKey=s.goalTargetKey||null,pickerOpen=localStorage.getItem('parlor-hand-picker-open')==='true',jokerTargetGroup=null,lastFreshKey='',matchingIds=new Set(),receivedIds=new Set(s.receivedIds||[]),neededDiscardKeys=new Set(),usableJokerIds=new Set(),winningJokerIds=new Set(),section=localStorage.getItem('parlor-card-section')||'All sections',sound=soundEnabled,passing=false,activePass=null,botTimer,toastTimer,wallLessonStep=0,mobileArrange=false,hintIds=[],lastDiscardShown=null;
 let claims=[],winningClaim=null,pendingCallId=null,swaps=[],swapMessage='';
 let rankedHands=[],coachLines=[];
-let coachTradeoff=null,coachTable=null,coachAdvice=null,submittedQuestion=null;
-let questionTurn='';
+let coachTradeoff=null,coachTable=null,coachAdvice=null;
 const showingLines=()=>s.guidedPlay||pickerOpen;
 const hasJokersForCallFilter=()=>s.hands[0].some(tile=>tile.k==='J');
 const callFilterLine=()=>s.onlyChosenHandCalls?pinned:null;
@@ -338,8 +336,6 @@ function showDiscards(){
 }
 function useGame(game){
  $('#coach-details').open=false;
- $('#coach-questions').open=false;
- submittedQuestion=null;$('#coach-question').value='';
  game.guidedPlay??=Boolean(game.practiceSession);
  clearTimeout(tableNoticeTimer);
  tableNoticeTimer=null;
@@ -380,7 +376,7 @@ function updateCoachHands(plan){
  if(!s.guidedPlay){
   rankedHands=pickerOpen?recommendHands(s.hands[0],s.exposed[0],{section,hideConcealed,chosenKey:goalKey,jokerPlacements:s.jokerPlacements}):[];
   coachLines=[];
-  coachTradeoff=coachTable=coachAdvice=submittedQuestion=null;
+  coachTradeoff=coachTable=coachAdvice=null;
   return;
  }
  const visible=G.visibleTileCounts(s);
@@ -404,46 +400,9 @@ function setCoachText(selector,value){
  const el=$(selector);
  if(el.textContent!==value)el.textContent=value;
 }
-function coachTurn(){
- return [s.handNumber,s.phase,s.turn,s.turns,s.passRound,s.passStep,s.discards.length].join('/');
-}
-function questionPosition(){
- return [coachTurn(),
+function coachPreviewPosition(){
+ return [s.handNumber,s.phase,s.turn,s.turns,s.passRound,s.passStep,s.discards.length,
   s.hands[0].map(t=>t.id).sort((a,b)=>a-b).join(','),[...selected].join(','),coachLines.map(r=>r.target.key).join(',')].join('/');
-}
-function askCoach(question){
- if(!s.guidedPlay||!question.trim())return;
- const packet=selected.size>1&&(s.phase==='charleston'||s.phase==='courtesy');
- const tile=packet?null:s.hands[0].find(t=>selected.has(t.id))??coachAdvice?.tile;
- submittedQuestion={text:question.trim(),position:questionPosition(),answer:answerCoachQuestion(s,coachLines,{
-  question,tileKey:tile?.k,selectedIds:[...selected],table:coachTable,tradeoff:coachTradeoff,advice:coachAdvice
- })};
- $('#coach-question').value=submittedQuestion.text;
- renderCoach();
-}
-function renderCoachPrompts(advice,canAskTile){
- const tile=s.hands[0].find(t=>selected.has(t.id))??advice.tile;
- let action='',followup='What do the exposures tell me?',example='Ask about your rack or the table';
- if(s.phase==='charlestonChoice'){
-  action='Should I start the second Charleston?';
-  followup='';
-  example='Should I stop the Charleston?';
- }else if(s.phase==='charleston'||s.phase==='courtesy'){
-  const courtesy=s.phase==='courtesy';
-  action=courtesy?'How many tiles should I pass?':'Which tiles should I pass?';
-  if(selected.size===1&&tile)action='Should I pass '+G.tileName(tile.k)+'?';
-  if(selected.size>1)action='Should I pass these tiles?';
-  followup=courtesy?'Can I skip the courtesy pass?':s.passStep===2?'Should I pass blind?':'';
-  example=courtesy?'Ask about your courtesy pass':'Ask about your Charleston pass';
- }else if(s.phase==='discard'&&s.turn===0){
-  if(tile)action='Why discard '+G.tileName(tile.k)+'?';
-  example='What if I discard the Flower?';
- }
- $('#coach-question').placeholder=example;
- $('#ask-tile').hidden=!action||!canAskTile;
- if(action)setCoachText('#ask-tile',action);
- $('#ask-table').hidden=!followup;
- if(followup)setCoachText('#ask-table',followup);
 }
 function coachMoveHeading(advice,hasWin,dead){
  if(hasWin)return 'Mahjong';
@@ -454,9 +413,10 @@ function coachMoveHeading(advice,hasWin,dead){
  const headings={charleston:'Pass',courtesy:'Courtesy pass',charlestonChoice:'Second Charleston',discard:'Discard',draw:'Draw'};
  return headings[s.phase]||'Your move';
 }
-function renderCoachPreview(panel,preview,next=false){
+function renderCoachPreview(preview,next=false){
+ const panel=$('#coach-preview');
  const targets=preview?.targets;
- const key=targets?.length?[questionPosition(),preview.player,preview.tileKey,...targets.map(t=>t.key)].join('|'):'';
+ const key=targets?.length?[coachPreviewPosition(),preview.player,preview.tileKey,...targets.map(t=>t.key)].join('|'):'';
  if(panel.dataset.key===key&&!next)return;
  if(panel.dataset.key!==key){
   panel.dataset.key=key;
@@ -535,17 +495,7 @@ function renderCoach(){
  setCoachText('#coach-move-choice',advice.headline||'');
  setCoachText('#coach-move-reason',advice.headline?advice.reason||'':advice.text);
  setCoachText('#coach-defense',advice.defense||'');
- renderCoachPreview($('#coach-preview'),advice.preview);
- const questions=$('#coach-questions');
- if(questions.open&&questionTurn&&questionTurn!==coachTurn())questions.open=false;
- $('#coach-resume').hidden=!(s.phase==='wallSetup'||s.phase==='wallPush'||(s.turn!==0&&['draw','discard'].includes(s.phase)));
- renderCoachPrompts(advice,!hasWin&&!dead);
- if(submittedQuestion&&submittedQuestion.position!==questionPosition()){
-  if($('#coach-question').value===submittedQuestion.text)$('#coach-question').value='';
-  submittedQuestion=null;
- }
- setCoachText('#coach-answer',submittedQuestion?.answer.text||'');
- renderCoachPreview($('#coach-answer-preview'),submittedQuestion?.answer.preview);
+ renderCoachPreview(advice.preview);
  const switchButton=$('[data-action="coach-switch"]');
  switchButton.hidden=!pivot;
  if(pivot)setCoachText('[data-action="coach-switch"]','Switch to '+other.target.name);
@@ -555,7 +505,6 @@ function renderCoach(){
    `${row.away} tiles away · ${row.naturalsNeeded} missing for singles and pairs · ${row.target.points} card points`;
   return [label,row.target.name,description].filter(Boolean).join(' · ');
  }).concat(tradeoff?.details||[],advice.details||[]);
- if(submittedQuestion?.answer.details?.length)details.unshift(...submittedQuestion.answer.details);
  if(compareInDetails&&comparison.reason)details.unshift(comparison.reason);
  if(tracking){
   if(tracking.start!==null&&!focus.incompatible)details.push('When chosen: '+distanceLabel(tracking.start)+'. Now: '+distanceLabel(focus.away)+'.');
@@ -870,7 +819,7 @@ function renderTableTools(){
   :`${s.passRound===1?'First':'Second'} Charleston: pass ${s.passRound===1?['Right','Opposite','Left'][s.passStep]:['Left','Opposite','Right'][s.passStep]}.`;
  if($('#charleston-current').textContent!==current)$('#charleston-current').textContent=current;
 }
-function scheduleBot(){clearTimeout(botTimer);if(modal.open||(s.guidedPlay&&$('#coach-questions').open))return;if(s.phase==='wallSetup'){botTimer=setTimeout(()=>{if(s.setupStep<=s.wallIndex)s.setupStep++;else G.finishSetup(s);render();},s.setupStep===0?900:1800);return;}if(s.phase==='wallPush'){botTimer=setTimeout(()=>{finishWallPush(s);render();},1800);return;}if(s.turn!==0&&['draw','discard'].includes(s.phase))botTimer=setTimeout(()=>{G.botStep(s);selected.clear();playSound();render();},1100);}
+function scheduleBot(){clearTimeout(botTimer);if(modal.open)return;if(s.phase==='wallSetup'){botTimer=setTimeout(()=>{if(s.setupStep<=s.wallIndex)s.setupStep++;else G.finishSetup(s);render();},s.setupStep===0?900:1800);return;}if(s.phase==='wallPush'){botTimer=setTimeout(()=>{finishWallPush(s);render();},1800);return;}if(s.turn!==0&&['draw','discard'].includes(s.phase))botTimer=setTimeout(()=>{G.botStep(s);selected.clear();playSound();render();},1100);}
 function charlestonHelp(){show('Charleston rules',`<p>Everyone exchanges tiles at the same time. Your right is Mabel, across is Rose, and left is June. You keep the same number of tiles on your rack after every pass.</p><div class="lesson-sequence"><strong>1. First Charleston · required</strong><span>RIGHT → ACROSS → LEFT</span><p>Choose 3 unwanted tiles each time. The third pass (left) allows a blind pass.</p><strong>2. Second Charleston · optional</strong><span>LEFT → ACROSS → RIGHT</span><p>Any player can stop before this round begins. Once begun, complete all 3 passes. The final right pass allows a blind pass.</p><strong>3. Courtesy pass · optional</strong><span>ACROSS · 0, 1, 2, OR 3 TILES</span><p>You exchange with Rose across the table. Mabel and June make their own agreement. Here, Rose accepts your choice; Mabel and June agree on 3 each.</p></div><h3>What is a blind pass?</h3><p>On the first left or final right, you can keep more of your rack. Select fewer than 3 of your own tiles. The rest are taken from the packet coming to you and passed onward <strong>without looking</strong>. Select none to pass all 3 incoming tiles unseen.</p><p><strong>Never pass jokers.</strong> Our arrows show the route; received tiles have a small NEW marker. The next pass is ready automatically. Unseen tiles stay face down.</p><div class="modal-actions">${btn('Back to the table','close')}${btn('See card rules','card-rules','outline')}</div>`,'');}
 function rules(){show('How to play',`<p>Build a 14-tile hand that matches a line on your 2026 NMJL card. The table uses the 2026 card’s allowed hands, suit variations, and joker rules.</p><h3>First, the Charleston</h3><p>Pass right, across, left. A second round (left, across, right) is optional, followed by an optional courtesy pass across. Jokers stay on your rack.</p>${btn('Walk me through the Charleston','charleston-help','outline small')}<h3>Then, draw and discard</h3><p>East begins with 14 tiles and discards first. East rotates to the next player each hand. On later turns, draw a tile, consider a joker exchange, then discard.</p><h3>Calling a tile</h3><p>We pause when you can make an exposure or win on a discard. Settings lets you limit calls to exposures that fit the card. Singles and pairs can only be called for Mahjong. Concealed hands cannot have prior exposures.</p><p>Use the <strong>Calls</strong> button under your rack to switch between all eligible calls and calls that help the hand you’re going for. Winning calls always appear.</p><h3>Jokers and dragons</h3><p>Gold highlights show usable jokers while leaving them unassigned. To place one in your chosen hand, click a faded space in a group of three or more, then click the joker on your rack. Click its J badge to free it. Called exposures let you select your own tiles, including jokers. Jokers can fill identical groups of 3 or more, never singles or pairs. Replace a joker in an exposure with its natural tile on your turn. Bams match green dragons; craks match red; dots match white (soap). A zero is a white dragon, not a joker.</p><h3>Choose a hand to practice</h3><p>The hand list shows all card lines, starting with the closest. Each row shows one way to build the hand with your current tiles. Choose a row to highlight matching tiles and keep that target below your rack.</p><p>You have unlimited thinking time. A computer player calls your hand dead if you commit an exposure that fits no card line. The game scores four rounds before declaring a winner.</p><div class="modal-actions">${btn('Let’s play','close')}${btn('Read the rules','card-rules','outline')}</div>`,'AMERICAN MAHJONG · 2026');}
 function tileGuide(){show('Tile guide',`<p>A standard American set has 152 tiles: 108 suit tiles, 28 winds and dragons, 8 flowers, and 8 jokers.</p>${[['Bams',['B1','B2','B3','B4','B5','B6','B7','B8','B9']],['Craks',['C1','C2','C3','C4','C5','C6','C7','C8','C9']],['Dots',['D1','D2','D3','D4','D5','D6','D7','D8','D9']],['Winds',['E','S','W','N']],['Dragons',['G','R','H']],['Special',['F','J']]].map(([l,ks])=>`<div class="tile-guide-row"><label>${l}</label>${ks.map(k=>tile(k,'mini')).join('')}</div>`).join('')}<p><strong>White dragon = soap = 0.</strong> It can be a dragon or the zero in a year hand. Flowers are interchangeable; jokers have their own rules.</p>`,'THE TILE GUIDE');}
@@ -1012,30 +961,10 @@ function discardTile(id){if(passing||s.turn!==0||s.phase!=='discard'||!s.hands[0
 installRackArrangement({rack:$('#rack'),canArrange:e=>!passing&&!['wallSetup','ended','matchEnded'].includes(s.phase)&&(e?.pointerType!=='touch'||mobileArrange),onMove:arrangeTile,onPause:()=>clearTimeout(botTimer),onResume:scheduleBot});
 $('#coach-toggle').addEventListener('click',()=>{
  s.coachCollapsed=!s.coachCollapsed;
- if(s.coachCollapsed)$('#coach-questions').open=false;
- renderCoach();save();scheduleBot();
+ renderCoach();save();
 });
-$('#coach-form').addEventListener('submit',event=>{
- event.preventDefault();
- askCoach($('#coach-question').value);
-});
-$('#coach-prompts').addEventListener('click',event=>{
- const button=event.target.closest('button');
- if(button)askCoach(button.textContent);
-});
-$('#play-coach').addEventListener('click',event=>{
- const next=event.target.closest('.coach-preview-next');
- if(!next)return;
- const panel=next.closest('.coach-preview');
- renderCoachPreview(panel,panel.id==='coach-preview'?coachAdvice?.preview:submittedQuestion?.answer.preview,true);
-});
-$('#coach-questions').addEventListener('toggle',event=>{
- questionTurn=event.currentTarget.open?coachTurn():'';
- scheduleBot();
-});
-$('#coach-resume').addEventListener('click',()=>{
- $('#coach-questions').open=false;
- $('#coach-questions summary').focus();
+$('#coach-preview').addEventListener('click',event=>{
+ if(event.target.closest('.coach-preview-next'))renderCoachPreview(coachAdvice?.preview,true);
 });
 const menuButton=$('#game-menu-toggle'),gameMenu=$('#header-actions');
 const gameMenuOpen=()=>menuButton.getAttribute('aria-expanded')==='true';
@@ -1078,7 +1007,7 @@ document.addEventListener('click',async e=>{
  else if(a==='turn-off-coach'){
   const returnFocus=document.activeElement===menuButton?menuButton:$('#table-coach');
   s.guidedPlay=false;s.coachCollapsed=false;
-  $('#coach-details').open=false;$('#coach-questions').open=false;$('#coach-question').value='';
+  $('#coach-details').open=false;
   render();returnFocus.focus({preventScroll:true});
  }
  else if(a==='learn-hands'){modal.close();pickerOpen=true;render();}

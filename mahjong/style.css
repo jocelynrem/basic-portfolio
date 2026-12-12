@@ -888,7 +888,7 @@ main{height:auto!important;max-width:1280px;padding:12px 24px 24px}.workspace{di
 .learn-new-deal small { color: var(--parlor-muted); }
 
 /* Keep control states visible on the felt and on light panels. */
-:is(.settings-button, .button.outline, .settings-fields select, #coach-question, #section-filter) {
+:is(.settings-button, .button.outline, .settings-fields select, #section-filter) {
   border-color: var(--parlor-control);
 }
 .settings-button {
@@ -968,7 +968,6 @@ input:focus-visible, select:focus-visible, summary:focus-visible {
 .hand-card:focus-visible { outline-offset: -3px; }
 .goal-slot .goal-missing { opacity: 1; background: var(--tile-missing-face); border: 2px dashed var(--parlor-control); }
 #rack .tile.selected .tile-number, .goal-slot .goal-missing .tile-number { background: inherit; }
-#coach-question::placeholder { color: var(--parlor-muted); }
 .coach-heading {
   margin: 0;
   font: inherit;
@@ -980,9 +979,6 @@ input:focus-visible, select:focus-visible, summary:focus-visible {
 #coach-toggle-label { display: inline-flex; align-items: center; gap: 5px; color: var(--green); }
 #coach-toggle-label::after { content: ''; width: 6px; height: 6px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(225deg); }
 #coach-toggle[aria-expanded="false"] #coach-toggle-label::after { transform: rotate(45deg); }
-#coach-body { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 16px; align-items: start; }
-#coach-body[hidden] { display: none; }
-.coach-feedback { grid-column: 1 / -1; min-width: 0; }
 .coach-section { padding-block: 9px; border-top: 1px solid var(--parlor-rule); }
 .coach-section h3 { margin: 0 0 4px; color: var(--parlor-muted); font: 700 12px/1.3 var(--sans); }
 .coach-section p { margin: 4px 0 0; font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; }
@@ -1000,9 +996,7 @@ input:focus-visible, select:focus-visible, summary:focus-visible {
 .coach-preview-tiles .preview-match { text-decoration: underline; text-underline-offset: 2px; }
 .coach-preview-pattern .coach-preview-note { margin: 4px 0 0; font-size: 13px; }
 .coach-preview-next { display: inline-block; padding: 5px 0; font-size: 12px; text-decoration: underline; }
-#coach-questions, #coach-details { min-width: 0; }
-#coach-body:has(> details[open]) > details { grid-column: 1 / -1; }
-#coach-details summary, #coach-questions summary {
+#coach-details summary {
   width: fit-content;
   padding: 6px 0;
   cursor: pointer;
@@ -1010,12 +1004,6 @@ input:focus-visible, select:focus-visible, summary:focus-visible {
   font-weight: 650;
 }
 #play-coach summary:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
-#coach-form { display: flex; gap: 6px; margin: 4px 0; }
-#coach-question { flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 5px; padding: 8px; color: inherit; background: var(--parlor-surface); font: inherit; }
-#coach-prompts { display: flex; flex-wrap: wrap; gap: 2px 12px; }
-#coach-prompts button { padding: 4px 0; text-decoration: underline; font-size: 12px; }
-#coach-answer { margin: 6px 0; line-height: 1.45; }
-#coach-answer:empty { display: none; }
 #coach-numbers, #coach-opponents ul { margin: 2px 0 0; padding-left: 20px; font-size: 13px; line-height: 1.55; }
 #coach-opponents { margin-top: 7px; font-size: 13px; }
 .guided-layout:has(#coach-details:not([open])) .card-points { display: none; }
@@ -1050,7 +1038,7 @@ input:focus-visible, select:focus-visible, summary:focus-visible {
 #play-coach [hidden] { display: none; }
 @media (max-width: 760px) {
   .play-coach { padding: 9px 12px; }
-  #coach-details summary, #coach-questions summary { min-height: 36px; }
+  #coach-details summary { min-height: 36px; }
 }
 
 .guided-layout { display: flex; flex-direction: column; }
