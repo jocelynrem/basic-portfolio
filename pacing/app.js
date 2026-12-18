@@ -1,16 +1,17 @@
 (function () {
   'use strict';
 
-  const { createIndex, gradeLabels, normalizeCode, search, searchTerms } = window.crosswalk;
+  const { createIndex, gradeBand, gradeLabels, matchesTerms, normalizeCode, parseGradeQuery, search, searchTerms } = window.crosswalk;
   const { datePlacement, dayNumber, isoDate, mergeSpans, readCalendar, timelineDay } = window.mcsCalendar;
   const isPacing = document.body.classList.contains('pacing-page');
+  const calendar = readCalendar(window.timelineData.calendar);
+  const secondary = !isPacing && window.secondaryCsta && window.createSecondaryCrosswalk?.(window.secondaryCsta, calendar);
   const { records: mappings, links } = window.standardsData ?? { records: [], links: [] };
   const connectionsById = new Map(mappings.map(({ id, connections }) => [id, connections]));
   // The page has the standard titles and connections even when the detail file fails to load.
   const records = (window.cstaCatalog ?? mappings).map(record => ({
     ...record, connections: connectionsById.get(record.id) || []
   }));
-  const standardIds = new Set(records.map(record => record.id));
   const districtSources = window.districtData.sources.filter(source => source.subject !== 'Math' || source.program === 'Eureka Math');
   const activeSourceIds = new Set(districtSources.map(source => source.id));
   const district = {
@@ -18,9 +19,22 @@
     entries: window.districtData.entries.filter(entry => activeSourceIds.has(entry.sourceId)),
     curriculum: window.districtData.curriculum.filter(entry => activeSourceIds.has(entry.sourceId))
   };
-  const calendar = readCalendar(window.timelineData.calendar);
-  const index = createIndex(records, district, { wording: window.timelineData.wording, calendar, datePlacement });
-  const grades = ['K', '1', '2', '3', '4', '5'];
+  const wording = { ...window.timelineData.wording };
+  const elementary = ['K', '1', '2', '3', '4', '5'];
+  const grades = [...elementary];
+  const csGrades = [...elementary];
+  if (secondary) {
+    records.push(...secondary.records);
+    district.sources.push(...secondary.sources);
+    district.entries.push(...secondary.entries);
+    for (const [subject, statements] of Object.entries(secondary.wording)) {
+      wording[subject] = { ...wording[subject], ...statements };
+    }
+    grades.push('6', '7', '8', 'HS');
+    csGrades.push('MS', 'HS');
+  }
+  const standardIds = new Set(records.map(record => record.id));
+  const index = createIndex(records, district, { wording, calendar, datePlacement });
   const districtSubjects = ['Math', 'ELA', 'Science', 'Social studies'];
   const subjectLabel = subject => subject === 'ELA' ? 'English language arts' : subject;
   const schoolGradeLabel = grade => grade === 'K' ? 'Kindergarten' : gradeLabels[grade];
@@ -55,7 +69,10 @@
   const shortDate = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
   const fullDate = new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' });
   const shortDay = new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: 'UTC' });
-  const basisLabels = { guide: 'Guide dates', estimate: 'Calendar estimate', quarter: 'Listed for the quarter', year: 'Throughout the year', unit: 'Unit sequence' };
+  const basisLabels = {
+    guide: 'Guide dates', estimate: 'Calendar estimate', quarter: 'Listed for the quarter',
+    semester: 'Semester pacing', suggestion: 'Suggested unit match', year: 'Throughout the year', unit: 'Unit sequence'
+  };
   let limit = perPage;
   let linkedStandard = '';
   let chosenQuarter;
@@ -98,7 +115,7 @@
     options(byId('search-grade'), 'All grades', schoolGrades);
     options(byId('search-subject'), 'All subjects', searchSubjects.map(subject => [subject, subjectLabel(subject)]));
   } else {
-    options(controls.grade, 'All grades', grades.map(grade => [grade, gradeLabels[grade]]));
+    options(controls.grade, 'All grades', csGrades.map(grade => [grade, gradeLabels[grade]]));
     options(controls.concept, 'All concepts', pairs(concepts));
     options(controls.subject, 'All subjects', pairs(subjects));
     options(controls.timing, 'Any timing', [
@@ -233,7 +250,9 @@
       ['Boundary statement', record.boundaries, true],
       ['Practices', record.practices],
       ['Dispositions', record.dispositions],
-      ['CSTA unplugged examples', record.unpluggedExamples, true]
+      ['CSTA unplugged examples', record.unpluggedExamples, true],
+      ['CSTA computer-based examples', record.computerExamples, true],
+      ['CSTA teacher choice examples', record.choiceExamples, true]
     ]) {
       if (values?.length) details.append(detailField(label, values, fullWidth));
     }
@@ -262,7 +281,8 @@
     card.addEventListener('toggle', () => {
       if (!card.open || card.children.length > 1) return;
       const body = make('div', 'standard-body');
-      renderCstaDetails(record, body);
+      if (record.activity) body.append(make('h3', '', 'Classroom idea'), make('p', '', record.activity));
+      else renderCstaDetails(record, body);
       if (record.unpluggedExamplesOriginal?.length) {
         const ideas = make('ul', 'crosswalk-ideas');
         ideas.append(...record.unpluggedExamplesOriginal.map(idea => make('li', '', idea)));
@@ -271,6 +291,7 @@
       body.append(make('h3', '', 'Crosswalk connections to North Carolina'));
       if (record.connections.length) renderConnections(record, body);
       else body.append(make('p', '', 'No North Carolina or Moore County connections are listed for this standard.'));
+      if (record.activity) renderCstaDetails(record, body);
       card.append(body);
     });
     return card;
@@ -302,10 +323,9 @@
   }
 
   function changeFilters() {
-    if (linkedStandard) {
-      linkedStandard = '';
-      window.history.replaceState(null, '', '#standards');
-    }
+    linkedStandard = '';
+    const hash = controls.grade.value ? '#standards?grade=' + controls.grade.value : '#standards';
+    if (window.location.hash !== hash) window.history.replaceState(null, '', hash);
     updateFilters();
   }
 
@@ -443,7 +463,7 @@
       }
       section.append(make('p', 'timeline-note', 'The district gives a sequence and suggested durations.'), details);
     } else {
-      if (isPacing) {
+      if (isPacing || !elementary.includes(grade)) {
         const titles = [...new Set(entries.map(entry => entry.unit).filter(Boolean))];
         if (titles.length) section.append(make('p', 'timeline-unit', titles.join(' / ')));
       }
@@ -452,7 +472,7 @@
       else section.append(make('p', 'timeline-note', 'Open the guide to check the listed standards.'));
     }
 
-    if (source && subject !== 'Science') {
+    if (source && (subject !== 'Science' || !elementary.includes(grade))) {
       const guide = link(source.url, 'Open pacing guide');
       guide.setAttribute('aria-label', `Open ${source.title}`);
       guide.className = 'timeline-source';
@@ -516,10 +536,15 @@
       return items.get(key);
     }
 
-    function add({ grade, subject, code, unit, quarter, dates: { basis, spans } }) {
+    function add({ grade, subject, code, unit, source, quarter, dates: { basis, spans } }) {
       const standard = index.catalog.overall(subject, grade, code);
       if (!standard.text) return;
       const parent = getItem(grade, subject, standard.code, standard.text);
+      if (source?.program && !elementary.includes(grade)) {
+        parent.terms.add(source.program);
+        parent.programs ??= new Set();
+        parent.programs.add(source.program);
+      }
       const objective = index.catalog.statement(subject, grade, code);
       const targets = [parent];
       if (isPacing && objective && normalizeCode(code) !== normalizeCode(standard.code)) {
@@ -574,6 +599,7 @@
       const parentPacing = !periods.size && parent?.wholePeriods.size > 0;
       return {
         ...item, units: [...units], parentPacing,
+        context: item.programs ? item.context + ' · ' + [...item.programs].join(', ') : item.context,
         textForSearch: [...terms, ...units].join(' ').toLowerCase(),
         periods: [...(parentPacing ? parent.wholePeriods : periods)].sort((a, b) => a - b)
       };
@@ -638,18 +664,18 @@
     const status = byId('site-search-count');
     const query = siteSearchInput.value.trim();
     list.replaceChildren();
-    const gradeMatch = query.match(/\b(?:grade\s+([k1-5])|([1-5])(?:st|nd|rd|th)\s+grade)\b/i);
-    const grade = (gradeMatch?.[1] || gradeMatch?.[2] || '').toUpperCase();
-    const keywords = gradeMatch ? query.replace(gradeMatch[0], '').trim() : query;
+    const { grade, keywords } = parseGradeQuery(query);
     const terms = searchTerms(keywords);
     timelineSearchItems ??= buildTimelineSearchItems();
-    const includesTerms = text => terms.every(term => text.includes(term));
+    const includesTerms = text => matchesTerms(text, terms);
     const exactFirst = (results, key) => {
       const wanted = normalizeCode(keywords);
       const exact = result => Number(normalizeCode(result[key]) === wanted);
       return results.sort((a, b) => exact(b) - exact(a));
     };
-    const matchesGrade = item => !grade || grade === item.grade || item.grade === 'K–5';
+    const matchesGrade = item => !grade || grade === item.grade ||
+      (grade === 'MS' && gradeBand(item.grade) === 'MS') || (gradeBand(grade) === 'HS' && item.grade === 'HS') ||
+      (item.grade === 'K–5' && elementary.includes(grade));
     if (isPacing) {
       const level = byId('search-grade').value;
       const subject = byId('search-subject').value;
@@ -715,13 +741,20 @@
     const entries = index.entries.filter(entry => {
       if (entry.grade !== grade || entry.subject !== subject) return false;
       const { basis, spans } = entry.dates;
-      if (basis === 'quarter') return entry.quarter === view.quarter;
+      if (['quarter', 'semester', 'suggestion'].includes(basis)) return entry.quarter === view.quarter;
       if (basis === 'guide' || basis === 'estimate') return spans.some(span => spanInTimeline(span, view));
       return basis !== 'unit' || !view.isQuarter;
     });
     if (!entries.length) {
       const period = view.isQuarter ? 'quarter' : 'date';
       let message = `No pacing is listed for this ${period}.`;
+      if (!elementary.includes(grade)) {
+        const source = district.sources.find(s => s.grade === grade && s.subject === subject);
+        const note = make('p', 'timeline-note', 'No selected CS connection for this ' + period + '. ');
+        if (source) note.append(link(source.url, 'Check the full ' + source.program + ' guide'));
+        card.append(note);
+        return card;
+      }
       if (subject === 'Math') {
         const hasGuide = district.sources.some(source => source.grade === grade && source.subject === subject);
         message = hasGuide ? `No Eureka Math pacing is listed for this ${period}.` : 'No Eureka Math pacing guide is listed here for this grade.';
@@ -731,7 +764,7 @@
         note.append(document.createTextNode(' '), link('https://sites.google.com/ncmcs.org/curriculum/k-5', 'Check the MCS curriculum hub'));
       }
       card.append(note);
-    } else if (view.isQuarter) {
+    } else if (view.isQuarter && elementary.includes(grade)) {
       appendQuarterStandards(card, entries, grade, subject);
     } else {
       const groups = new Map();
@@ -745,7 +778,7 @@
       const sections = [...groups.values()].sort((a, b) => order.indexOf(a.basis) - order.indexOf(b.basis));
       for (const { basis, entries } of sections) card.append(timelineSourceGroup(entries, grade, subject, basis));
     }
-    if (subject === 'Science') card.append(sciencePacingLink(grade));
+    if (subject === 'Science' && window.timelineData.sciencePages[grade]) card.append(sciencePacingLink(grade));
     return card;
   }
 
@@ -759,6 +792,19 @@
   }
 
   function renderTimeline() {
+    const bandNote = byId('secondary-note');
+    if (bandNote) {
+      const band = gradeBand(gradeInput.value);
+      bandNote.hidden = elementary.includes(gradeInput.value);
+      if (!bandNote.hidden) {
+        const browse = make('a', '', 'Browse CS standards for ' + gradeLabels[band].toLowerCase());
+        browse.href = '#standards?grade=' + band;
+        const note = band === 'HS'
+          ? 'Selected course connections assume a fall or spring semester. Check your school’s schedule. '
+          : 'Selected connections follow the grade’s units. CSTA standards span grades 6–8. ';
+        bandNote.replaceChildren(document.createTextNode(note), browse);
+      }
+    }
     const isQuarter = isQuarterView();
     const selected = timelineDay(dateInput.value, calendar);
     const subjects = byId('timeline-subjects');
@@ -895,7 +941,7 @@
     const hash = window.location.hash;
     const [path, query] = hash.split('?');
     const params = new URLSearchParams(query);
-    const isStandards = !isPacing && (hash === '#standards' || hash.startsWith('#standards/'));
+    const isStandards = !isPacing && (path === '#standards' || hash.startsWith('#standards/'));
     const view = path === '#search' ? 'search' : hash === '#sources' ? 'sources' : isStandards ? 'standards' : 'timeline';
     for (const item of nav) {
       byId(`${item.dataset.view}-view`).hidden = item.dataset.view !== view;
@@ -925,6 +971,11 @@
       const card = byId(`standard-${linkedStandard}`);
       card.open = true;
       card.querySelector('summary').focus();
+    } else if (isStandards && csGrades.includes(params.get('grade'))) {
+      linkedStandard = '';
+      clearStandardFilters();
+      controls.grade.value = params.get('grade');
+      updateFilters();
     } else if (linkedStandard) {
       linkedStandard = '';
       clearStandardFilters();
