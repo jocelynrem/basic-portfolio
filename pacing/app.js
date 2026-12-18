@@ -36,6 +36,7 @@
   const standardIds = new Set(records.map(record => record.id));
   const index = createIndex(records, district, { wording, calendar, datePlacement });
   const districtSubjects = ['Math', 'ELA', 'Science', 'Social studies'];
+  const courses = new Map(district.sources.filter(s => s.grade === 'HS').map(s => [s.id, s]));
   const subjectLabel = subject => subject === 'ELA' ? 'English language arts' : subject;
   const schoolGradeLabel = grade => grade === 'K' ? 'Kindergarten' : gradeLabels[grade];
   const guides = [...district.sources];
@@ -53,11 +54,15 @@
   const concepts = [...new Set(records.map(record => record.concept))];
   const perPage = 24;
   const byId = id => document.getElementById(id);
-  const controls = Object.fromEntries(['grade', 'concept', 'subject', 'timing', 'search'].map(id => [id, byId(id)]));
+  const controls = Object.fromEntries(['grade', 'course', 'concept', 'subject', 'timing', 'search']
+    .filter(id => byId(id)).map(id => [id, byId(id)]));
   const siteSearchInput = byId('site-search-query');
+  const topicInput = byId('lookup-topic');
+  const defaultTopicHint = topicInput?.placeholder;
   const nav = [...document.querySelectorAll('[data-view]')];
   const dateInput = byId('timeline-date');
   const gradeInput = byId('timeline-grade');
+  const courseInput = byId('timeline-course');
   const viewControl = byId('timeline-mode');
   const quarterInput = byId('timeline-quarter');
   const previousPeriodButton = byId('week-back');
@@ -78,8 +83,13 @@
   let chosenQuarter;
   let activeView;
   let timelineSearchItems;
+  let searchCourse;
 
-  const standardHref = id => `#standards/${encodeURIComponent(id)}`;
+  function withCourse(hash, course) {
+    if (!course) return hash;
+    return hash + (hash.includes('?') ? '&' : '?') + 'course=' + encodeURIComponent(course.id);
+  }
+  const standardHref = (id, course) => withCourse(`#standards/${encodeURIComponent(id)}`, course);
 
   function make(tag, cls, text) {
     const element = document.createElement(tag);
@@ -108,6 +118,35 @@
     for (const [value, label] of values) select.add(new Option(label, value));
   }
 
+  function setupCourseFilter(select, subject) {
+    if (!select) return;
+    select.add(new Option('All courses', ''));
+    for (const area of districtSubjects) {
+      const group = make('optgroup');
+      group.label = subjectLabel(area);
+      for (const course of courses.values()) {
+        if (course.subject === area) group.append(new Option(course.program, course.id));
+      }
+      if (group.childElementCount) select.append(group);
+    }
+    // The most recent choice wins if a subject and a course conflict.
+    if (subject) {
+      select.addEventListener('change', () => {
+        if (select.value && subject.value !== courses.get(select.value).subject) subject.value = '';
+      });
+      subject.addEventListener('change', () => {
+        if (subject.value && subject.value !== courses.get(select.value)?.subject) select.value = '';
+      });
+    }
+  }
+
+  function selectedCourse(grade, select) {
+    if (!select) return;
+    select.parentElement.hidden = grade !== 'HS';
+    if (grade !== 'HS') select.value = '';
+    return courses.get(select.value);
+  }
+
   const pairs = values => values.map(value => [value, value]);
   const schoolGrades = grades.map(grade => [grade, schoolGradeLabel(grade)]);
   const searchSubjects = [...districtSubjects, 'Dance', 'Music', 'Visual arts', 'Health and PE'];
@@ -115,6 +154,9 @@
     options(byId('search-grade'), 'All grades', schoolGrades);
     options(byId('search-subject'), 'All subjects', searchSubjects.map(subject => [subject, subjectLabel(subject)]));
   } else {
+    setupCourseFilter(courseInput);
+    setupCourseFilter(controls.course, controls.subject);
+    setupCourseFilter(byId('source-course'), byId('source-subject'));
     options(controls.grade, 'All grades', csGrades.map(grade => [grade, gradeLabels[grade]]));
     options(controls.concept, 'All concepts', pairs(concepts));
     options(controls.subject, 'All subjects', pairs(subjects));
@@ -298,6 +340,7 @@
   }
 
   function renderResults({ appendFrom = 0 } = {}) {
+    selectedCourse(controls.grade.value, controls.course);
     const filters = Object.fromEntries(Object.entries(controls).map(([key, element]) => [key === 'search' ? 'query' : key, element.value]));
     const matches = search(index, filters);
     const results = linkedStandard ? matches.filter(record => record.id === linkedStandard) : matches;
@@ -322,21 +365,27 @@
     for (const control of Object.values(controls)) control.value = '';
   }
 
-  function changeFilters() {
+  function changeFilters(event) {
+    if (linkedStandard && (event?.target === controls.course || event?.target === controls.grade)) {
+      controls.search.value = '';
+    }
     linkedStandard = '';
-    const hash = controls.grade.value ? '#standards?grade=' + controls.grade.value : '#standards';
+    const course = controls.grade.value === 'HS' && courses.get(controls.course?.value);
+    const hash = controls.grade.value ? withCourse('#standards?grade=' + controls.grade.value, course) : '#standards';
     if (window.location.hash !== hash) window.history.replaceState(null, '', hash);
     updateFilters();
   }
 
   function renderSources() {
     const grade = byId('source-grade').value;
+    const course = selectedCourse(grade, byId('source-course'));
     const subject = byId('source-subject').value;
     const list = byId('sources-list');
     list.replaceChildren();
     for (const [level, gradeName] of schoolGrades) {
       if (grade && grade !== level) continue;
-      const gradeGuides = guides.filter(source => source.grade === level && (!subject || source.subject === subject));
+      const gradeGuides = guides.filter(source => source.grade === level && (!subject || source.subject === subject)
+        && (!course || source.id === course.id));
       if (!gradeGuides.length) continue;
       gradeGuides.sort((a, b) => districtSubjects.indexOf(a.subject) - districtSubjects.indexOf(b.subject));
 
@@ -413,7 +462,7 @@
         for (const { record, label } of related) {
           const item = make('li');
           const anchor = make('a', '', `${record.id} · ${record.title}`);
-          anchor.href = standardHref(record.id);
+          anchor.href = standardHref(record.id, courses.get(courseInput?.value));
           item.append(anchor);
           if (label === 'Adapt') item.append(document.createTextNode(' (Adapt)'));
           const reference = cstaStandardLink(record.id, 'CSTA reference');
@@ -522,7 +571,7 @@
     return view.isQuarter ? start <= view.end && end >= view.start : view.targets.some(day => day >= start && day <= end);
   }
 
-  function buildTimelineSearchItems() {
+  function buildTimelineSearchItems(course) {
     const items = new Map();
 
     function getItem(grade, subject, code, text, timelineCode = code) {
@@ -569,9 +618,10 @@
     }
 
     for (const entry of index.entries) {
+      if (course && entry.sourceId !== course.id) continue;
       if (entry.subject !== 'Science' || !window.timelineData.sciencePacing[entry.grade]) add(entry);
     }
-    for (const grade of Object.keys(window.timelineData.sciencePacing)) {
+    for (const grade of course ? [] : Object.keys(window.timelineData.sciencePacing)) {
       for (const { start, end, codes } of projectedScienceBlocks(grade)) {
         for (const code of codes) add({ grade, subject: 'Science', code, dates: { basis: 'estimate', spans: [{ start, end }] } });
       }
@@ -622,7 +672,7 @@
       const params = new URLSearchParams({ grade, subject, standard: normalizeCode(target) });
       if (quarter) params.set('quarter', quarter);
       const anchor = make('a', '', text);
-      anchor.href = `#timeline?${params}`;
+      anchor.href = withCourse(`#timeline?${params}`, searchCourse);
       anchor.setAttribute('aria-label', parentPacing
         ? `Open overall standard ${target} in ${text.toLowerCase()} for ${code}`
         : `Open ${code} in ${text.toLowerCase()}`);
@@ -666,7 +716,7 @@
     list.replaceChildren();
     const { grade, keywords } = parseGradeQuery(query);
     const terms = searchTerms(keywords);
-    timelineSearchItems ??= buildTimelineSearchItems();
+    timelineSearchItems ??= buildTimelineSearchItems(searchCourse);
     const includesTerms = text => matchesTerms(text, terms);
     const exactFirst = (results, key) => {
       const wanted = normalizeCode(keywords);
@@ -691,10 +741,19 @@
       if (!matches.length) list.append(make('p', 'empty', 'Try a shorter topic, a standard code, or a different grade or subject.'));
       return;
     }
-    const standards = exactFirst(search(index, { query: keywords, grade }), 'id');
+    const courseNote = byId('search-course-note');
+    if (courseNote) {
+      courseNote.hidden = !searchCourse;
+      if (searchCourse) {
+        const clear = make('a', '', 'Search all grades');
+        clear.href = query ? '#search?' + new URLSearchParams({ q: query }) : '#search';
+        courseNote.replaceChildren(document.createTextNode('Searching ' + searchCourse.program + ' · '), clear);
+      }
+    }
+    const standards = exactFirst(search(index, { query: keywords, grade, course: searchCourse?.id }), 'id');
     const timeline = exactFirst(timelineSearchItems.filter(item => matchesGrade(item) && includesTerms(item.textForSearch)), 'code');
     const matchingGuides = guides.filter(guide =>
-      matchesGrade(guide) && includesTerms([schoolGradeLabel(guide.grade), subjectLabel(guide.subject), guide.subject,
+      (!searchCourse || guide.id === searchCourse.id) && matchesGrade(guide) && includesTerms([schoolGradeLabel(guide.grade), subjectLabel(guide.subject), guide.subject,
         guide.title, guide.program, guide.year].join(' ').toLowerCase())
     );
     const count = standards.length + timeline.length + matchingGuides.length;
@@ -703,7 +762,7 @@
       : 'Browse by section or enter a topic, standard code, or guide name.';
     if (standards.length) list.append(renderSearchGroup('CS standards', standards, record => {
       const anchor = make('a', '', `${record.id} · ${record.title}`);
-      anchor.href = standardHref(record.id);
+      anchor.href = standardHref(record.id, searchCourse);
       return searchResult(anchor, `${gradeLabels[record.grade]} · ${record.concept}`);
     }));
     if (timeline.length) list.append(renderSearchGroup('Teaching timeline', timeline, timelineSearchResult));
@@ -730,7 +789,7 @@
     card.append(list);
   }
 
-  function renderSubject(grade, subject, view) {
+  function renderSubject(grade, subject, view, course) {
     const card = make('section', 'timeline-subject');
     card.dataset.timelineSubject = subject;
     card.append(make('h4', '', subjectLabel(subject)));
@@ -740,6 +799,7 @@
     }
     const entries = index.entries.filter(entry => {
       if (entry.grade !== grade || entry.subject !== subject) return false;
+      if (course && entry.sourceId !== course.id) return false;
       const { basis, spans } = entry.dates;
       if (['quarter', 'semester', 'suggestion'].includes(basis)) return entry.quarter === view.quarter;
       if (basis === 'guide' || basis === 'estimate') return spans.some(span => spanInTimeline(span, view));
@@ -749,10 +809,22 @@
       const period = view.isQuarter ? 'quarter' : 'date';
       let message = `No pacing is listed for this ${period}.`;
       if (!elementary.includes(grade)) {
-        const source = district.sources.find(s => s.grade === grade && s.subject === subject);
-        const note = make('p', 'timeline-note', 'No selected CS connection for this ' + period + '. ');
+        const source = course || district.sources.find(s => s.grade === grade && s.subject === subject);
+        const note = make('p', 'timeline-note', course
+          ? 'No ' + course.program + ' connections are listed for this ' + period + '. '
+          : 'No selected CS connection for this ' + period + '. ');
         if (source) note.append(link(source.url, 'Check the full ' + source.program + ' guide'));
         card.append(note);
+        if (course) {
+          const periods = new Set(index.entries.filter(entry => entry.sourceId === course.id).map(entry => entry.quarter));
+          const links = make('div', 'site-search-periods');
+          for (const quarter of [...periods].sort()) {
+            const anchor = make('a', '', 'Quarter ' + quarter);
+            anchor.href = withCourse('#timeline?grade=HS&quarter=' + quarter, course);
+            links.append(anchor);
+          }
+          card.append(make('p', 'timeline-note', 'View course connections by quarter'), links);
+        }
         return card;
       }
       if (subject === 'Math') {
@@ -791,14 +863,34 @@
     return viewControl.querySelector(':checked').value === 'quarter';
   }
 
+  // A course bookmark should restore the same week or quarter. Preserve
+  // standard links while their target is still in the selected period.
+  function syncCourseLocation(course, isQuarter, selected) {
+    const [path, query] = window.location.hash.split('?');
+    const current = new URLSearchParams(query);
+    if (!course) {
+      if (path === '#timeline' && current.has('course')) window.history.replaceState(null, '', '#timeline');
+      return;
+    }
+    const params = new URLSearchParams({ grade: 'HS', course: course.id });
+    if (isQuarter) params.set('quarter', chosenQuarter ?? (selected?.quarter || 1));
+    else if (selected) params.set('date', dateInput.value);
+    if (path === '#timeline' && [...params].every(([key, value]) => current.get(key) === value)
+      && current.has('quarter') === isQuarter) return;
+    window.history.replaceState(null, '', '#timeline?' + params);
+  }
+
   function renderTimeline() {
+    const course = selectedCourse(gradeInput.value, courseInput);
+    const areas = course ? [course.subject] : districtSubjects;
+    if (courseInput) topicInput.placeholder = gradeInput.value === 'HS' ? 'Topic or code' : defaultTopicHint;
     const bandNote = byId('secondary-note');
     if (bandNote) {
       const band = gradeBand(gradeInput.value);
       bandNote.hidden = elementary.includes(gradeInput.value);
       if (!bandNote.hidden) {
-        const browse = make('a', '', 'Browse CS standards for ' + gradeLabels[band].toLowerCase());
-        browse.href = '#standards?grade=' + band;
+        const browse = make('a', '', 'Browse CS standards for ' + (course?.program || gradeLabels[band].toLowerCase()));
+        browse.href = withCourse('#standards?grade=' + band, course);
         const note = band === 'HS'
           ? 'Selected course connections assume a fall or spring semester. Check your school’s schedule. '
           : 'Selected connections follow the grade’s units. CSTA standards span grades 6–8. ';
@@ -807,6 +899,7 @@
     }
     const isQuarter = isQuarterView();
     const selected = timelineDay(dateInput.value, calendar);
+    if (courseInput) syncCourseLocation(course, isQuarter, selected);
     const subjects = byId('timeline-subjects');
     const strip = byId('timeline-days');
     subjects.replaceChildren();
@@ -827,8 +920,8 @@
       nextPeriodButton.disabled = quarter === calendar.quarters.length;
       byId('timeline-week').textContent = `Quarter ${quarter} · ${spanLabel(period)}`;
       byId('timeline-day-note').textContent = `${period.days.length} teaching days in Quarter ${quarter}.`;
-      for (const subject of districtSubjects) {
-        subjects.append(renderSubject(gradeInput.value, subject, { ...period, quarter, isQuarter }));
+      for (const subject of areas) {
+        subjects.append(renderSubject(gradeInput.value, subject, { ...period, quarter, isQuarter }, course));
       }
       return;
     }
@@ -879,7 +972,7 @@
       });
       strip.append(button);
     }
-    for (const subject of districtSubjects) subjects.append(renderSubject(gradeInput.value, subject, selected));
+    for (const subject of areas) subjects.append(renderSubject(gradeInput.value, subject, selected, course));
   }
 
   function movePeriod(direction) {
@@ -915,6 +1008,7 @@
 
   function openTimelineResult(params) {
     gradeInput.value = params.get('grade');
+    if (courseInput) courseInput.value = courses.get(params.get('course'))?.id || '';
     const quarter = Number(params.get('quarter'));
     const period = calendar.quarters[quarter - 1];
     if (period) {
@@ -922,11 +1016,16 @@
       dateInput.value = isoDate(period.days[0] ?? period.start);
       selectTimelineView('quarter');
       renderTimeline();
+    } else if (params.has('date') && timelineDay(params.get('date'), calendar)) {
+      dateInput.value = params.get('date');
+      selectTimelineView('week');
+      renderTimeline();
     } else {
       openCurrentWeek();
     }
     const subject = params.get('subject');
     const code = params.get('standard');
+    if (!subject && !code) return;
     const card = [...byId('timeline-subjects').children].find(card => card.dataset.timelineSubject === subject);
     const row = card?.querySelector(`[data-standard-code="${CSS.escape(code ?? '')}"]`);
     const target = row || card?.querySelector('h4') || byId('timeline-heading');
@@ -950,6 +1049,9 @@
     }
     if (view === 'search') {
       siteSearchInput.value = params.get('q') || '';
+      const course = courses.get(params.get('course'));
+      if (course !== searchCourse) timelineSearchItems = undefined;
+      searchCourse = course;
       if (isPacing) {
         byId('search-grade').value = params.get('grade') || '';
         byId('search-subject').value = params.get('subject') || '';
@@ -962,10 +1064,15 @@
       else if (view !== activeView) openCurrentWeek();
     }
     activeView = view;
-    const requested = hash.match(/^#standards\/([A-Z0-9-]+)$/i)?.[1].toUpperCase();
+    const requested = path.match(/^#standards\/([A-Z0-9-]+)$/i)?.[1].toUpperCase();
+    const course = courses.get(params.get('course'));
     if (standardIds.has(requested)) {
       linkedStandard = requested;
       clearStandardFilters();
+      if (course && search(index, { course: course.id }).some(record => record.id === requested)) {
+        controls.grade.value = 'HS';
+        controls.course.value = course.id;
+      }
       controls.search.value = linkedStandard;
       updateFilters();
       const card = byId(`standard-${linkedStandard}`);
@@ -975,6 +1082,7 @@
       linkedStandard = '';
       clearStandardFilters();
       controls.grade.value = params.get('grade');
+      if (course) controls.course.value = course.id;
       updateFilters();
     } else if (linkedStandard) {
       linkedStandard = '';
@@ -986,6 +1094,7 @@
   function updateSiteSearch() {
     const params = new URLSearchParams();
     if (siteSearchInput.value.trim()) params.set('q', siteSearchInput.value.trim());
+    if (searchCourse) params.set('course', searchCourse.id);
     if (isPacing) {
       for (const key of ['grade', 'subject']) {
         const value = byId(`search-${key}`).value;
@@ -999,8 +1108,8 @@
   siteSearchInput.addEventListener('input', updateSiteSearch);
   byId('topic-lookup')?.addEventListener('submit', event => {
     event.preventDefault();
-    const q = byId('lookup-topic').value.trim();
-    window.location.hash = q ? `#search?${new URLSearchParams({ q })}` : '#search';
+    const q = topicInput.value.trim();
+    window.location.hash = withCourse(q ? `#search?${new URLSearchParams({ q })}` : '#search', courses.get(courseInput?.value));
   });
   if (isPacing) {
     byId('search-grade').addEventListener('change', updateSiteSearch);
@@ -1020,6 +1129,7 @@
     renderResults();
   }
   for (const id of ['source-grade', 'source-subject']) byId(id).addEventListener('change', renderSources);
+  byId('source-course')?.addEventListener('change', renderSources);
   gradeInput.value = 'K';
   if (isPacing) {
     try {
@@ -1030,6 +1140,7 @@
   dateInput.min = isoDate(calendar.first);
   dateInput.max = isoDate(calendar.last);
   dateInput.addEventListener('change', renderTimeline);
+  courseInput?.addEventListener('change', renderTimeline);
   gradeInput.addEventListener('change', () => {
     if (isPacing) {
       try { localStorage.setItem('mcs-pacing-grade', gradeInput.value); } catch { /* Storage is optional. */ }

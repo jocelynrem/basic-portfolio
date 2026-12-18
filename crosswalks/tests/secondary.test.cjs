@@ -70,3 +70,27 @@ test('search accepts individual grades, course names, topics and both sets of co
     assert.ok(find(query).every(r => r.connections.some(c => c.placements.some(p => p.source.program === query))), query);
   }
 });
+
+test('course filters keep only the selected course’s standards, timing and NC connections', () => {
+  const courses = data.sources.filter(s => s.grade === 'HS');
+  assert.equal(courses.length, 13);
+  for (const { id, subject } of courses) {
+    const results = search(index, { grade: 'HS', course: id });
+    assert.ok(results.length, id);
+    for (const record of results) {
+      assert.equal(record.grade, 'HS');
+      assert.ok(record.connections.length);
+      for (const connection of record.connections) {
+        assert.equal(connection.filterSubject, subject);
+        assert.ok(connection.placements.length);
+        assert.ok(connection.placements.every(p => p.sourceId === id));
+      }
+    }
+  }
+  // The NC code is shared, but English I and II have different research schedules.
+  const research = { course: 'english-1', query: 'W.9-10.6', timing: '2' };
+  assert.equal(search(index, research).length, 0);
+  assert.ok(search(index, { ...research, course: 'english-ii' }).length);
+  assert.equal(search(index, { course: 'math-4', timing: '1' }).length, 0);
+  assert.ok(search(index, { course: 'math-4', timing: '2' }).length);
+});

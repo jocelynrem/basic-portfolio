@@ -175,7 +175,7 @@
     });
   }
 
-  function search(index, { query = '', grade = '', concept = '', subject = '', timing = '' } = {}) {
+  function search(index, { query = '', grade = '', course = '', concept = '', subject = '', timing = '' } = {}) {
     const parsed = parseGradeQuery(query);
     const terms = searchTerms(parsed.keywords);
     const results = [];
@@ -183,9 +183,9 @@
       if ((grade && record.grade !== gradeBand(grade)) || (concept && record.concept !== concept)) continue;
       if (parsed.grade && record.grade !== gradeBand(parsed.grade)) continue;
       const connections = record.connections.filter(c => !subject || subject === c.filterSubject).map(c => ({
-        ...c, placements: c.placements.filter(p => timingMatches(p, timing))
-      })).filter(c => !timing || c.placements.length);
-      if ((subject || timing) && !connections.length) continue;
+        ...c, placements: c.placements.filter(p => (!course || p.sourceId === course) && timingMatches(p, timing))
+      })).filter(c => !(course || timing) || c.placements.length);
+      if ((subject || course || timing) && !connections.length) continue;
 
       const searchable = [record.id, record.title, gradeLabels[record.grade], record.concept, record.subconcept,
         record.boundaries, record.practices, record.dispositions, record.unpluggedExamples, record.unpluggedExamplesOriginal,

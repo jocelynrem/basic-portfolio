@@ -172,6 +172,12 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,s
 
 .filter-fields {
   display:grid;
+  gap:14px;
+}
+
+.filter-fields label {
+  display:grid;
+  min-width:0;
   gap:6px;
 }
 
@@ -180,8 +186,8 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,s
   font-weight:750;
 }
 
-.filter-fields select:not(:last-child) {
-  margin-bottom:8px;
+.filter-fields select {
+  font-weight:400;
 }
 
 .filter-fields select,.source-filters select {
@@ -620,6 +626,26 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,s
   gap:12px;
 }
 
+@media(min-width:961px) {
+  .timeline-controls:has(.course-filter:not([hidden])) {
+    grid-template-columns:minmax(15rem,1.45fr) minmax(8rem,.55fr) minmax(17rem,1fr) auto;
+  }
+}
+
+@media(min-width:601px) and (max-width:960px) {
+  .timeline-controls:has(.course-filter:not([hidden])) {
+    grid-template-columns:8rem minmax(0,1fr) auto;
+  }
+  .timeline-controls:has(.course-filter:not([hidden])) .topic-lookup {
+    grid-column:1/-1;
+  }
+}
+
+.course-filter select {
+  width:100%;
+  text-overflow:ellipsis;
+}
+
 .timeline-controls > label {
   display:grid;
   gap:4px;
@@ -901,6 +927,10 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,s
   gap:12px;
 }
 
+.timeline-subject:only-child {
+  grid-column:1/-1;
+}
+
 .timeline-subject {
   min-width:0;
   padding:14px;
@@ -1044,6 +1074,10 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,s
   gap:4px;
 }
 
+.source-filters .course-filter {
+  width:min(310px,100%);
+}
+
 .source-list {
   display:grid;
   gap:24px;
@@ -1150,43 +1184,8 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,s
     grid-template-columns:repeat(2,minmax(0,1fr));
     gap:6px 10px;
   }
-  .filter-fields label {
-    grid-row:auto;
-  }
-  .filter-fields label:nth-child(5) {
-    grid-row:3;
-    grid-column:1;
-  }
-  .filter-fields label:nth-child(7) {
-    grid-row:3;
-    grid-column:2;
-  }
-  .filter-fields label:nth-child(1) {
-    grid-row:1;
-    grid-column:1;
-  }
-  .filter-fields label:nth-child(3) {
-    grid-row:1;
-    grid-column:2;
-  }
-  .filter-fields select {
-    margin:0!important;
-  }
-  .filter-fields select:nth-child(2) {
-    grid-row:2;
-    grid-column:1;
-  }
-  .filter-fields select:nth-child(4) {
-    grid-row:2;
-    grid-column:2;
-  }
-  .filter-fields select:nth-child(6) {
-    grid-row:4;
-    grid-column:1;
-  }
-  .filter-fields select:nth-child(8) {
-    grid-row:4;
-    grid-column:2;
+  .filter-fields:has(.course-filter:not([hidden])) label[for="timing"] {
+    grid-column:1/-1;
   }
   .filter-note {
     margin-top:11px;

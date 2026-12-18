@@ -7,7 +7,7 @@
   <title>Moore County CS Crosswalk</title>
   <link rel="icon" type="image/svg+xml" href="./smart-toy.svg?v=2">
   <link rel="stylesheet" href="../assets/portfolio-return.css?v=3">
-  <link rel="stylesheet" href="../pacing/styles.css?v=9">
+  <link rel="stylesheet" href="../pacing/styles.css?v=10">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -37,6 +37,7 @@
           <div class="topic-fields"><input type="search" id="lookup-topic" name="q" placeholder="Try debugging or fractions"><button type="submit">Search</button></div>
         </form>
         <label for="timeline-grade">Grade<select id="timeline-grade"></select></label>
+        <label for="timeline-course" class="course-filter" hidden>Course<select id="timeline-course"></select></label>
         <fieldset class="timeline-view-control" id="timeline-mode">
           <legend>Timeline view</legend>
           <div class="timeline-view-options">
@@ -69,10 +70,11 @@
       <aside class="filters" aria-label="Filter standards">
         <div class="filter-top"><h2>Filters</h2><button type="button" id="reset" class="text-button">Clear all</button></div>
         <div class="filter-fields">
-          <label for="grade">Grade</label><select id="grade"></select>
-          <label for="concept">CS concept</label><select id="concept"></select>
-          <label for="subject">NC subject</label><select id="subject"></select>
-          <label for="timing">MCS timing</label><select id="timing"></select>
+          <label for="grade">Grade<select id="grade"></select></label>
+          <label for="course" class="course-filter" hidden>Course<select id="course"></select></label>
+          <label for="concept">CS concept<select id="concept"></select></label>
+          <label for="subject">NC subject<select id="subject"></select></label>
+          <label for="timing">MCS timing<select id="timing"></select></label>
         </div>
         <p class="filter-note">Secondary quarter filters include calendar estimates and suggested unit matches. Check each timing label before planning.</p>
       </aside>
@@ -88,7 +90,11 @@
     </section>
     <section id="sources-view" class="shell sources" aria-labelledby="sources-heading" hidden>
       <div class="section-head"><h2 id="sources-heading">District pacing guides</h2><p>Browse by grade and subject. Grades K–8 use Eureka Math. High school guides are organized by course. Use the MCS curriculum hub for school-only materials.</p></div>
-      <div class="source-filters"><label for="source-grade">Grade<select id="source-grade"></select></label><label for="source-subject">Subject<select id="source-subject"></select></label></div>
+      <div class="source-filters">
+        <label for="source-grade">Grade<select id="source-grade"></select></label>
+        <label for="source-course" class="course-filter" hidden>Course<select id="source-course"></select></label>
+        <label for="source-subject">Subject<select id="source-subject"></select></label>
+      </div>
       <div id="sources-list" class="source-list"></div>
       <section class="references" aria-labelledby="references-heading"><h2 id="references-heading">Standards references</h2><ul id="reference-links"></ul></section>
     </section>
@@ -96,6 +102,7 @@
       <div role="search" aria-labelledby="site-search-heading">
         <div class="section-head"><h2 id="site-search-heading"><label for="site-search-query">Search the crosswalk</label></h2></div>
         <div class="search-wrap"><input type="search" id="site-search-query" placeholder="Try fractions, machine learning, or NC Math 1"></div>
+        <p id="search-course-note" hidden></p>
       </div>
       <div class="results-header"><p id="site-search-count" role="status"></p></div>
       <div id="site-search-results"></div>
@@ -4689,11 +4696,11 @@ window.standardsData = {
 </script>
 <script src="../pacing/district-data.js"></script>
 <script src="../pacing/timeline-data.js"></script>
-<script src="../crosswalks/standards-index.js?v=2"></script>
+<script src="../crosswalks/standards-index.js?v=3"></script>
 <script src="../pacing/calendar.js"></script>
 <script src="./csta-details.js"></script>
 <script src="./secondary-csta.js"></script>
 <script src="./secondary.js"></script>
-<script src="../pacing/app.js?v=5"></script>
+<script src="../pacing/app.js?v=6"></script>
 </body>
 </html>
