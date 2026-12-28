@@ -1,4 +1,4 @@
-import {compatible,tileName,unseenCopies,visibleTileCounts} from './engine.mjs?v=win-source-1';
+import {compatible,deckSize,tileName,unseenCopies,visibleTileCounts} from './engine.mjs?v=blank-tiles-1';
 
 const list=new Intl.ListFormat('en',{style:'long',type:'conjunction'});
 
@@ -57,9 +57,7 @@ export function naturalWaitDetails(game,row,visible=visibleTileCounts(game)){
   return tileName(g.key)+' · '+(g.pair?'pair':'single')+' · '+g.need+' needed · '+discarded+' in discards · '+exposed+' exposed · '+g.unseen+' unseen.';
  });
  if(game.wall.length&&gaps.every(g=>g.need<=g.unseen)&&row.jokerDebt<=jokerSupply(game,visible)){
-  // A complete American set contains 152 physical tiles. Public visibility
-  // already deduplicates claimed tiles and includes our own rack.
-  const unknown=152-Object.values(visible).reduce((sum,n)=>sum+n,0);
+  const unknown=deckSize(game.useBlanks)-Object.values(visible).reduce((sum,n)=>sum+n,0);
   const helpful=gaps.reduce((sum,g)=>sum+g.unseen,0);
   if(unknown>0&&helpful<=unknown){
    const percent=Math.round(100*helpful/unknown);

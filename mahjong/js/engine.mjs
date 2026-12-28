@@ -15,6 +15,10 @@ export function takeOpponentMoves(game){
  return moves;
 }
 export const SUITS=['B','C','D'];
+export const BLANK='X';
+const windsAndDragons=['E','S','W','N','R','G','H'];
+const tileCopies=key=>key==='F'||key==='J'?8:4;
+export const deckSize=(useBlanks=false)=>152+(useBlanks?tileCopies(BLANK):0);
 export const BOT_DIFFICULTIES=['easy','standard','hard'];
 export function normalizeDifficulty(value){return BOT_DIFFICULTIES.includes(value)?value:'easy';}
 export function botExposedOnly(s,p){return p!==0&&normalizeDifficulty(s.difficulty)==='easy';}
@@ -23,9 +27,15 @@ export function nextActivePlayer(s,player){
  const next=(player+1)%NAMES.length;
  return isDeadHand(s,next)?(next+1)%NAMES.length:next;
 }
-export function tileName(k){return /^[BCD]/.test(k)?`${k.slice(1)} ${{B:'Bam',C:'Crak',D:'Dot'}[k[0]]}`:({E:'East',S:'South',W:'West',N:'North',R:'Red dragon',G:'Green dragon',H:'White dragon',F:'Flower',J:'Joker'}[k]||k);}
+export function tileName(k){return /^[BCD]/.test(k)?`${k.slice(1)} ${{B:'Bam',C:'Crak',D:'Dot'}[k[0]]}`:({E:'East',S:'South',W:'West',N:'North',R:'Red dragon',G:'Green dragon',H:'White dragon',F:'Flower',J:'Joker',[BLANK]:'Blank'}[k]||k);}
 export function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
-export function deck(){let ks=[];for(const s of SUITS)for(let n=1;n<=9;n++)for(let j=0;j<4;j++)ks.push(s+n);for(const k of ['E','S','W','N','R','G','H'])for(let i=0;i<4;i++)ks.push(k);for(let i=0;i<8;i++)ks.push('F','J');return shuffle(ks.map((k,id)=>({k,id})));}
+export function deck(useBlanks=false){
+ const keys=SUITS.flatMap(suit=>Array.from({length:9},(_,i)=>suit+(i+1)));
+ const tiles=[...keys,...windsAndDragons].flatMap(k=>Array(tileCopies(k)).fill(k));
+ for(let i=0;i<tileCopies('F');i++)tiles.push('F','J');
+ if(useBlanks)tiles.push(...Array(tileCopies(BLANK)).fill(BLANK));
+ return shuffle(tiles.map((k,id)=>({k,id})));
+}
 export function log(s,text){s.log.unshift(text);s.log=s.log.slice(0,45);}
 export function compatible(target,exposed){if(target.concealed&&exposed.length)return null;let groups=target.groups.map(g=>[...g]);for(const e of exposed){const i=groups.findIndex(([k,n])=>k===e.k&&n===e.tiles.length);if(i<0)return null;groups.splice(i,1);}return groups;}
 export function evaluate(hand,exposed,target){const groups=compatible(target,exposed);if(!groups)return {matched:-1,missing:14,keep:[]};const counts={};for(const t of hand)counts[t.k]=(counts[t.k]||0)+1;let jokers=counts.J||0, matched=exposed.reduce((n,e)=>n+e.tiles.length,0),keep=[];
@@ -42,25 +52,30 @@ export function best(hand,exposed=[],cardId=null,exposedOnly=false){
  return closest;
 }
 export function winning(hand,exposed=[],exposedOnly=false){if(hand.length+exposed.reduce((n,e)=>n+e.tiles.length,0)!==14)return null;return TARGETS.find(t=>(!exposedOnly||!t.concealed)&&evaluate(hand,exposed,t).matched===14)||null;}
-export function sortHand(hand){const order=['F','B','C','D','N','E','W','S','R','G','H','J'];hand.sort((a,b)=>order.indexOf(a.k[0])-order.indexOf(b.k[0])||Number(a.k.slice(1)||0)-Number(b.k.slice(1)||0)||a.id-b.id);}
+export function sortHand(hand){const order=['F','B','C','D','N','E','W','S','R','G','H','J',BLANK];hand.sort((a,b)=>order.indexOf(a.k[0])-order.indexOf(b.k[0])||Number(a.k.slice(1)||0)-Number(b.k.slice(1)||0)||a.id-b.id);}
 export function windFor(player,dealer=0){return ['East','South','West','North'][(player-dealer+4)%4];}
 export function wallOrder(dealer=0){return [dealer,(dealer+3)%4,(dealer+2)%4,(dealer+1)%4,dealer];}
 export function newGame(mode='random',options={}){
  const dealer=((options.dealer||0)%4+4)%4;
- const wall=deck(),hands=[[],[],[],[]];
+ const useBlanks=Boolean(options.useBlanks),wall=deck(useBlanks),hands=[[],[],[],[]];
+ const wallSize=wall.length/hands.length;
  for(let p=0;p<4;p++)while(hands[p].length<(p===dealer?14:13))hands[p].push(wall.pop());
  hands.forEach(sortHand);
  const dice=[1+Math.floor(Math.random()*6),1+Math.floor(Math.random()*6)],reserved=2*(dice[0]+dice[1]);
- const order=wallOrder(dealer),wallSegments=order.map((owner,i)=>({owner,total:i===0?38-reserved:i===4?reserved:38,remaining:i===0?38-reserved:i===4?reserved:38,...(i===4?{reserved:true}:{})}));
+ const order=wallOrder(dealer),wallSegments=order.map((owner,i)=>{
+  const total=i===0?wallSize-reserved:i===4?reserved:wallSize;
+  return {owner,total,remaining:total,...(i===4?{reserved:true}:{})};
+ });
  let dealt=53,wallIndex=0;for(const segment of wallSegments){const used=Math.min(dealt,segment.remaining);segment.remaining-=used;dealt-=used;if(segment.remaining===0)wallIndex++;}
- return {version:4,dealer,handNumber:options.handNumber||1,scores:[...(options.scores||[0,0,0,0])],scoreHistory:[...(options.scoreHistory||[])],scoreRecorded:false,dice,wallSegments,wallIndex,wall,hands,exposed:[[],[],[],[]],discards:[],turn:dealer,phase:'wallSetup',setupStep:0,passStep:0,passRound:1,courtesyCount:0,log:['A new table. Choose three tiles to pass right.'],winner:null,drawn:null,turns:0,mode,difficulty:normalizeDifficulty(options.difficulty)};
+ return {version:4,dealer,handNumber:options.handNumber||1,scores:[...(options.scores||[0,0,0,0])],scoreHistory:[...(options.scoreHistory||[])],scoreRecorded:false,dice,wallSegments,wallIndex,wall,hands,exposed:[[],[],[],[]],discards:[],turn:dealer,phase:'wallSetup',setupStep:0,passStep:0,passRound:1,courtesyCount:0,log:['A new table. Choose three tiles to pass right.'],winner:null,drawn:null,turns:0,mode,useBlanks,difficulty:normalizeDifficulty(options.difficulty)};
 }
-export function leastUseful(hand,exposed=[],count=1,noJoker=false,exposedOnly=false){let temp=[...hand],chosen=[];for(let n=0;n<count;n++){let candidates=temp.filter(t=>!noJoker||t.k!=='J');if(!candidates.length)break;let ranking=candidates.map(t=>({t,score:best(temp.filter(x=>x.id!==t.id),exposed,null,exposedOnly).matched}));ranking.sort((a,b)=>b.score-a.score||(a.t.k==='J')-(b.t.k==='J'));let t=ranking[0].t;chosen.push(t);temp=temp.filter(x=>x.id!==t.id);}return chosen;}
+const keepPriority=key=>key==='J'?2:Number(key===BLANK);
+export function leastUseful(hand,exposed=[],count=1,noJoker=false,exposedOnly=false){let temp=[...hand],chosen=[];for(let n=0;n<count;n++){let candidates=temp.filter(t=>!noJoker||t.k!=='J');if(!candidates.length)break;let ranking=candidates.map(t=>({t,score:best(temp.filter(x=>x.id!==t.id),exposed,null,exposedOnly).matched}));ranking.sort((a,b)=>b.score-a.score||keepPriority(a.t.k)-keepPriority(b.t.k));let t=ranking[0].t;chosen.push(t);temp=temp.filter(x=>x.id!==t.id);}return chosen;}
 export function visibleTileCounts(s,p=0){
  const visible=new Map();
  for(const tile of s.hands[p])visible.set(tile.id,tile);
  for(const groups of s.exposed)for(const group of groups)for(const tile of group.tiles)visible.set(tile.id,tile);
- for(const discard of s.discards)if(!discard.claimed)visible.set(discard.tile.id,discard.tile);
+ for(const discard of s.discards)if(!discard.claimed||discard.reclaimedBy!==undefined)visible.set(discard.tile.id,discard.tile);
  const counts={};
  for(const {k} of visible.values())counts[k]=(counts[k]||0)+1;
  return counts;
@@ -71,7 +86,7 @@ function availablePlans(exposed){
  if(!exposed.length)return fullCardPlans;
  return TARGETS.map(target=>compatible(target,exposed)).filter(Boolean).map(groups=>groups.sort(byGroupSize));
 }
-export function unseenCopies(visible,k){return Math.max(0,(k==='F'||k==='J'?8:4)-(visible[k]||0));}
+export function unseenCopies(visible,k){return Math.max(0,tileCopies(k)-(visible[k]||0));}
 function liveHandScore(hand,exposed,visible,plans=availablePlans(exposed)){
  const counts={};
  for(const {k} of hand)counts[k]=(counts[k]||0)+1;
@@ -115,7 +130,7 @@ function botLeastUseful(s,p,count,noJoker){
   let pick=null,top=-Infinity;
   for(const tile of candidates.values()){
    const score=liveHandScore(remaining.filter(t=>t.id!==tile.id),exposed,visible,plans);
-   if(score>top||(score===top&&pick?.k==='J'&&tile.k!=='J')){pick=tile;top=score;}
+   if(score>top||(score===top&&keepPriority(tile.k)<keepPriority(pick?.k))){pick=tile;top=score;}
   }
   if(!pick)return [...chosen,...leastUseful(remaining,exposed,count-chosen.length,noJoker)];
   chosen.push(pick);remaining=remaining.filter(tile=>tile.id!==pick.id);
@@ -154,9 +169,10 @@ export function declare(s,p=s.turn){
  return true;
 }
 const exposureNames={3:'Pung',4:'Kong',5:'Quint',6:'Sextet'};
+const recoverableDiscard=discard=>discard&&!discard.claimed&&discard.tile.k!=='J'&&discard.tile.k!==BLANK;
 export function claimOptions(s,player){
  const discard=s.discards.at(-1);
- if(!discard||discard.claimed||discard.player===player||discard.tile.k==='J'||isDeadHand(s,player))return [];
+ if(!recoverableDiscard(discard)||discard.player===player||isDeadHand(s,player))return [];
  const hand=s.hands[player],exposed=s.exposed[player],options=[],key=discard.tile.k;
  if(winning([...hand,discard.tile],exposed,botExposedOnly(s,player)))options.push({win:true,label:'Mahjong',ids:[]});
  const naturals=hand.filter(tile=>tile.k===key),jokers=hand.filter(tile=>tile.k==='J');
@@ -187,7 +203,7 @@ export function claimOptions(s,player){
 }
 export function claim(s,p,option){
  const discard=s.discards.at(-1);
- if(!discard||discard.claimed||discard.player===p||discard.tile.k==='J'||isDeadHand(s,p))return;
+ if(!recoverableDiscard(discard)||discard.player===p||isDeadHand(s,p))return;
  if(p===0&&discard.passedByPlayer)return;
 
  const hand=s.hands[p],priorExposures=s.exposed[p];
@@ -254,6 +270,38 @@ export function resolveDiscard(s,humanPassed=false){let d=s.discards.at(-1),orde
  s.turn=nextActivePlayer(s,d.player);s.phase='draw';s.drawn=null;
 }
 export function discard(s,id){if(s.phase!=='discard'||isDeadHand(s,s.turn))throw Error('Wait for the discard step.');let i=s.hands[s.turn].findIndex(t=>t.id===id);if(i<0)throw Error('Choose a tile on your rack.');let tile=s.hands[s.turn].splice(i,1)[0];s.discards.push({tile,player:s.turn,claimed:false});s.turns++;log(s,`${NAMES[s.turn]} discarded ${tileName(tile.k)}.`);s.drawn=null;delete s.jokerSelfPick;resolveDiscard(s);}
+export function blankExchangeOptions(s,p=s.turn){
+ if(!s.useBlanks||s.phase!=='discard'||s.turn!==p||isDeadHand(s,p)||!s.hands[p].some(tile=>tile.k===BLANK))return [];
+ return s.discards.filter(recoverableDiscard);
+}
+export function redeemBlank(s,discardId){
+ const taken=blankExchangeOptions(s).find(({tile})=>tile.id===discardId);
+ if(!taken)return false;
+ const player=s.turn,hand=s.hands[player];
+ const index=hand.findIndex(tile=>tile.k===BLANK),blank=hand[index];
+ hand[index]=taken.tile;
+ taken.claimed=true;
+ taken.reclaimedBy=player;
+ s.discards.push({tile:blank,player,claimed:false});
+ if(s.drawn===blank.id)s.drawn=null;
+ const name=tileName(taken.tile.k);
+ log(s,`${NAMES[player]} swapped a blank for ${name}.`);
+ recordOpponentMove(s,player,'blank-swap',taken.tile.k);
+ return true;
+}
+function usefulBlankExchange(s,p){
+ const options=blankExchangeOptions(s,p);
+ if(!options.length)return null;
+ const hand=s.hands[p],exposed=s.exposed[p],exposedOnly=botExposedOnly(s,p);
+ const index=hand.findIndex(tile=>tile.k===BLANK),trial=[...hand];
+ let high=best(hand,exposed,null,exposedOnly).matched,choice=null;
+ for(const tile of new Map(options.map(({tile})=>[tile.k,tile])).values()){
+  trial[index]=tile;
+  const score=best(trial,exposed,null,exposedOnly).matched;
+  if(score>high){high=score;choice=tile;}
+ }
+ return choice;
+}
 export function exchanges(s,p=s.turn){if(s.phase!=='discard'||s.turn!==p||isDeadHand(s,p))return [];let out=[];for(let owner=0;owner<4;owner++)s.exposed[owner].forEach((e,group)=>{const j=e.tiles.find(t=>t.k==='J'),natural=s.hands[p].find(t=>t.k===e.k);if(j&&natural)out.push({owner,group,joker:j.id,natural:natural.id,k:e.k});});return out;}
 export function exchange(s,option){
  const valid=exchanges(s).find(x=>x.owner===option.owner&&x.group===option.group&&s.exposed[x.owner][x.group].tiles.some(t=>t.id===option.joker&&t.k==='J'));
@@ -285,6 +333,7 @@ export function botStep(s){
  if(s.phase!=='discard')return true;
  const p=s.turn;
  if(!botExposedOnly(s,p)&&declare(s,p))return true;
+ for(let choice=usefulBlankExchange(s,p);choice;choice=usefulBlankExchange(s,p))redeemBlank(s,choice.id);
  for(let swaps=0;swaps<8;swaps++){
   const choice=usefulExchange(s,p);
   if(!choice)break;

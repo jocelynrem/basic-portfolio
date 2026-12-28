@@ -57,9 +57,12 @@ export function compareFit(a,b){
  return Number(a.blocked)-Number(b.blocked)||a.away-b.away||a.jokerDebt-b.jokerDebt||a.tight-b.tight||a.naturalsNeeded-b.naturalsNeeded||b.usefulCopies-a.usefulCopies;
 }
 
-export function recommendHands(hand,exposed,{section='All sections',hideConcealed=false,chosenKey=null,jokerPlacements={},visible=null}={}){
+const compareDistance=(a,b)=>a.away-b.away;
+const compareDistanceThenFit=(a,b)=>compareDistance(a,b)||compareFit(a,b);
+
+export function recommendHands(hand,exposed,{section='All sections',hideConcealed=false,chosenKey=null,jokerPlacements={},visible=null,distanceFirst=false}={}){
  const lines=new Map(),owned=countTiles(hand);
- const compare=visible?compareFit:(a,b)=>a.away-b.away;
+ const compare=!visible?compareDistance:distanceFirst?compareDistanceThenFit:compareFit;
  for(const target of TARGETS){
   if((hideConcealed&&target.concealed)||(section!=='All sections'&&target.section!==section))continue;
   const entry=assessHand(hand,exposed,target,visible,owned);

@@ -1,7 +1,7 @@
 import { dealSprintRound, scorePick, TOTAL_ROUNDS } from '../js/line-sprint.mjs?v=sprint-six-1';
 import { tileName } from '../js/engine.mjs?v=win-source-1';
-import { notationBlocks } from '../js/hand-groups.mjs?v=card-notation-1';
-import { faceArt } from '../js/tile-art.mjs?v=teal-bloom-1';
+import { handPreview } from '../js/hand-preview.mjs';
+import { faceArt } from '../js/tile-art.mjs?v=blank-tiles-1';
 
 const $ = selector => document.querySelector(selector);
 const ROUND_MS = 20_000;
@@ -35,20 +35,10 @@ function rackMarkup(rack, fit) {
  return rack.map(tile => tileFace(tile.k, ids?.has(tile.id))).join('');
 }
 
-function pattern(target) {
- const spoken = target.groups.map(([k,n]) => `${n} × ${tileName(k)}`).join(', ');
- const blocks = notationBlocks(target).map(block => {
-  const parts = block.map(({color,symbols}) => `<span data-ink="${color}">${symbols}</span>`);
-  return `<span class="pattern-group" aria-hidden="true">${parts.join('')}</span>`;
- });
- const names = spoken.replaceAll('1 × ', '');
- return `<span class="line-pattern" role="img" aria-label="${spoken}">${blocks.join('')}</span><span class="line-tile-names" aria-hidden="true">${names}</span>`;
-}
-
 function choiceButton(choice,index) {
  const shortcuts = String.fromCharCode(65 + index) + ' ' + (index + 1);
  return `<button type="button" class="line-choice" data-index="${index}" aria-keyshortcuts="${shortcuts}">
-  <span class="choice-content"><span class="line-name">${choice.target.name}</span>${pattern(choice.target)}</span></button>`;
+  <span class="choice-content"><span class="line-name">${choice.target.name}</span>${handPreview(choice.target)}</span></button>`;
 }
 
 function distance(number) {
@@ -186,7 +176,7 @@ function answer(index) {
 
 function reviewLine(label, choice) {
  return `<div class="review-line"><small>${label}</small><strong class="line-name">${choice.target.name}</strong>
-  ${pattern(choice.target)}<span class="away">${distance(choice.away)}</span></div>`;
+  ${handPreview(choice.target)}<span class="away">${distance(choice.away)}</span></div>`;
 }
 
 function showResults() {

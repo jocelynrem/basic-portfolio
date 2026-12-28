@@ -1,4 +1,4 @@
-import {compatible,evaluate,TARGETS,tileName,unseenCopies,visibleTileCounts,winning} from './engine.mjs?v=win-source-1';
+import {BLANK,blankExchangeOptions,compatible,evaluate,TARGETS,tileName,unseenCopies,visibleTileCounts,winning} from './engine.mjs?v=blank-tiles-1';
 import {assessHand,compareFit} from './recommendations.mjs?v=hand-outlook-1';
 import {patternBlocks} from './hand-groups.mjs?v=dragon-notation-1';
 import {readTable} from './defense.mjs?v=coach-layout-1';
@@ -289,7 +289,7 @@ function neededDiscard(s,row,activeCall){
   const discard=s.discards[i],{k}=discard.tile;
   if(discard.player===0||(activeCall&&i!==s.discards.length-1))break;
   if(discard.claimed&&exposed.some(g=>g.tiles.some(t=>t.id===discard.tile.id)))break;
-  if(k==='J'||!Object.hasOwn(row.helpful,k))continue;
+  if(discard.reclaimedBy!==undefined||k==='J'||!Object.hasOwn(row.helpful,k))continue;
   const matching=groups.filter(([key])=>key===k);
   if(!matching.length)continue;
   const sizes=matching.map(([,size])=>size).filter(size=>size>=3);
@@ -387,6 +387,9 @@ export function turnAdvice(s,lines,{selected,claims,staging,receivedIds,swaps,de
  const mayDeclare=s.phase==='discard'&&s.turn===0||s.phase==='charleston'&&s.dealer===0&&s.passRound===1&&s.passStep===0;
  const win=mayDeclare&&winning(rack,exposed);
  if(win)return {text:'That’s '+win.name+'! Declare Mahjong.'};
+ if((!picked.length||picked[0].k===BLANK)&&blankExchangeOptions(s,0).length){
+  return {blankSwap:true,text:'Tap Swap a blank to take a tile from the discards before you discard.'};
+ }
  const missed=neededDiscard(s,chosenLine??lines[0],claims.length>0);
  if(missed){
   if(claims.length&&lines.length)missed.details.push(...(callAdvice(s,lines,claims,picked,staging).details??[]));

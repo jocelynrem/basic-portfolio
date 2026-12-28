@@ -1,4 +1,4 @@
-import * as G from './engine.mjs?v=win-source-1';
+import * as G from './engine.mjs?v=blank-tiles-1';
 import {recommendHands} from './recommendations.mjs?v=hand-outlook-1';
 
 const rackIds=hand=>hand.map(tile=>tile.id).sort((a,b)=>a-b).join(',');
@@ -108,6 +108,13 @@ export function exchangeJoker(s,jokerId){
  if(s.turn!==0||s.phase!=='discard')return false;
  const option=G.exchanges(s).find(o=>s.exposed[o.owner][o.group].tiles.some(t=>t.id===jokerId&&t.k==='J'));
  return option?G.exchange(s,{...option,joker:jokerId}):false;
+}
+export function exchangeBlank(s,discardId){
+ if(s.turn!==0)return false;
+ const before=[...s.hands[0]];
+ if(!G.redeemBlank(s,discardId))return false;
+ recordLineMove(s,before,'blank swap');
+ return true;
 }
 
 // Finish transient engine phases before the table chooses its next controls.

@@ -68,6 +68,9 @@ main { width: min(100% - 40px, 1080px); margin: 0 auto; padding: clamp(16px, 3.5
 }
 .intro { grid-template-columns: 1fr 1fr; align-items: center; padding: clamp(32px, 5.2vw, 72px); min-height: clamp(390px, 47vw, 520px); }
 .intro-copy { position: relative; z-index: 1; }
+.sprint-card-note { margin-top: 16px; color: var(--parlor-light-cyan); font-size: 14px; }
+.sprint-card-note a { display: inline-block; padding-block: 6px; color: var(--white); font-weight: 650; text-underline-offset: 3px; }
+.sprint-card-note a:focus-visible { outline-color: var(--white); }
 .poster-title, .game-heading h1, .scorecard h1 { font-family: var(--display); font-weight: 400; }
 .poster-title { font-size: clamp(88px, 9.6vw, 140px); letter-spacing: -.035em; line-height: .85; text-transform: uppercase; }
 .poster-title em, .game-heading em { font-style: normal; }
@@ -193,21 +196,12 @@ h2 { font-size: clamp(20px, 2.5vw, 26px); line-height: 1.1; letter-spacing: -.04
 .choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin-top: 14px; }
 .line-choice { padding: 14px; text-align: left; border: 1.5px solid var(--parlor-control); border-radius: 9px; background: var(--card); color: var(--ink); box-shadow: 0 2px 0 var(--parlor-rule); }
 .line-choice:hover:enabled { border-color: var(--parlor-link); background: var(--parlor-surface-hover); }
-.choice-content, .line-name, .line-pattern { min-width: 0; }
-.choice-content { display: grid; gap: 4px; }
+.choice-content, .line-name, .line-choice { min-width: 0; }
+.choice-content { display: grid; gap: 7px; }
 .line-name { font-size: 13px; font-weight: 700; line-height: 1.25; }
-.line-pattern { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .37em; row-gap: 0; font: 700 clamp(18px, 2.35vw, 27px)/1.16 Georgia, serif; }
-.pattern-group { white-space: nowrap; }
-.line-tile-names { display: none; color: var(--muted); font-size: 13px; line-height: 1.4; }
-.show-tile-names .line-tile-names { display: block; }
 .names-toggle { display: inline-flex; gap: 6px; align-items: center; min-height: 44px; font-size: 13px; font-weight: 650; cursor: pointer; }
 .names-toggle input { accent-color: var(--parlor-link); }
 .names-toggle:has(input:focus-visible) { outline: 3px solid var(--parlor-focus); outline-offset: 2px; }
-[data-ink="bam"] { color: var(--card-bam-ink, #296149); }
-[data-ink="crak"] { color: var(--card-crak-ink, #ab3f3b); }
-[data-ink="dot"] { color: var(--card-dot-ink, #2c5d83); }
-[data-ink="flower"] { color: var(--card-flower-ink, #895321); }
-[data-ink="honor"] { color: var(--card-honor-ink, #403647); }
 .feedback {
  position: relative; width: fit-content; max-width: 100%; margin: 12px auto 0; padding: 7px 8px 7px 14px;
  border: 1px solid var(--parlor-control); border-radius: 9px;
@@ -261,10 +255,9 @@ h2 { font-size: clamp(20px, 2.5vw, 26px); line-height: 1.1; letter-spacing: -.04
 .review-check { display: block; flex: none; transform: translateY(-1px) rotate(45deg); }
 .review-rack { justify-content: flex-start; flex-wrap: wrap; gap: 7px 5px; }
 .review-rack .sprint-tile { flex: 0 0 clamp(24px, 4vw, 39px); margin-bottom: 14px; }
-.review-comparisons { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(225px,100%), 1fr)); gap: 12px; margin: 10px 0; }
+.review-comparisons { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px,100%), 1fr)); gap: 12px; margin: 10px 0; }
 .review-line { display: grid; gap: 4px; justify-items: start; align-content: start; }
 .review-line small, .review-line .away { font-weight: 670; font-size: 12px; color: var(--muted); }
-.review-line .line-pattern { font-size: clamp(18px, 2.2vw, 24px); }
 .review-note { margin: 8px 0 0; color: var(--muted); font-size: 14px; }
 
 @media (max-width: 650px) {
@@ -277,7 +270,6 @@ h2 { font-size: clamp(20px, 2.5vw, 26px); line-height: 1.1; letter-spacing: -.04
  .start-actions { margin-top: 16px; }
  .choices { grid-template-columns: 1fr; gap: 7px; }
  .line-choice { padding: 10px 12px; }
- .line-pattern { font-size: clamp(18px, 4.4vw, 23px); }
  .choices { margin-top: 12px; }
  .scorecard { grid-template-columns: minmax(0, 1fr) minmax(70px, .46fr); gap: 5px; }
  .finish-art { width: 100%; }

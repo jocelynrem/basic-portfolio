@@ -23,6 +23,17 @@ function guided(){
 
 const options={selected:new Set(),claims:[],staging:false,receivedIds:new Set(),swaps:[]};
 
+test('distance-first suggestions use coaching criteria to break a Charleston tie at the fifth slot',()=>{
+ const keys=['B3','B5','B6','C2','C3','C5','C8','C8','D3','D5','D6','D7','S'];
+ const hand=keys.map((k,id)=>({k,id}));
+ const game={hands:[hand],exposed:[[],[],[],[]],discards:[]};
+ const options={hideConcealed:true,visible:visibleTileCounts(game),distanceFirst:true};
+ const rows=recommendHands(hand,[],options).slice(0,5);
+ assert.deepEqual(rows.map(({target,away})=>[target.id,away]),[
+  ['run2',9],['run3',9],['odd4',9],['run4',10],['run7',10]
+ ]);
+});
+
 test('a pass compares each card line across variations and replaces its arrows on a blind pass',t=>{
  t.mock.method(Math,'random',()=>0.4);
  const {game}=guided();

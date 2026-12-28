@@ -1,32 +1,35 @@
-import * as G from './engine.mjs?v=win-source-1';
+import * as G from './engine.mjs?v=blank-tiles-1';
 import {displayDiscards,handSignals,exposureChoice} from './discard-view.mjs?v=wind-sort-1';
 import {finalizeRound,reviewRoundHands,scoringMode} from './rounds.mjs?v=tournament-score-1';
-import {canDrawWall,discardClaims,prepareDiscardClaims,passDiscard,passTiles,drawFromWall,finishWallPush,exchangeJoker,prepareTable,lineVariations,currentLineMove} from './table-actions.mjs?v=line-movement-1';
-import {recommendHands,assessHand} from './recommendations.mjs?v=hand-outlook-1';
-import {discardAdvice,handComparison,selectionAdvice,spareTiles,suggestTiles,turnAdvice} from './coaching.mjs?v=coach-layout-1';
+import {canDrawWall,discardClaims,prepareDiscardClaims,passDiscard,passTiles,drawFromWall,finishWallPush,exchangeJoker,exchangeBlank,prepareTable,lineVariations,currentLineMove} from './table-actions.mjs?v=blank-tiles-1';
+import {recommendHands,assessHand} from './recommendations.mjs?v=suggestion-tiebreak-1';
+import {discardAdvice,handComparison,selectionAdvice,spareTiles,suggestTiles,turnAdvice} from './coaching.mjs?v=blank-tiles-1';
 import {readTable} from './defense.mjs?v=coach-layout-1';
-import {naturalTradeoff} from './natural-outlook.mjs?v=coach-layout-1';
+import {naturalTradeoff} from './natural-outlook.mjs?v=blank-tiles-1';
 import {trackOutlook,pivotReason,holdVerdict} from './outlook.mjs?v=backup-discards-1';
-import {patternBlocks,notationBlocks} from './hand-groups.mjs?v=card-notation-1';
+import {patternBlocks} from './hand-groups.mjs';
+import {handPreview} from './hand-preview.mjs';
 import {placeJoker} from './joker-placement.mjs?v=wind-sort-1';
-import {newMatch,nextRound,finishMatch,normalizeMatch} from './match.mjs?v=wind-sort-1';
-import {practiceGame,restorePracticeChoice} from './learning.mjs?v=hand-outlook-1';
+import {newMatch,nextRound,finishMatch,normalizeMatch} from './match.mjs?v=blank-tiles-1';
+import {practiceGame,restorePracticeChoice} from './learning.mjs?v=blank-tiles-1';
 import {tileAdvice} from './hints.mjs?v=win-source-1';
 import {matchHandTiles} from './hand-match.mjs?v=wind-sort-1';
 import {retainRackOrder,moveRackTile} from './rack-order.mjs';
 import {installRackArrangement} from './rack-arrange.mjs?v=mobile-review-1';
-import {STYLES,validStyle,faceArt} from './tile-art.mjs?v=teal-bloom-1';
+import {STYLES,validStyle,faceArt} from './tile-art.mjs?v=blank-tiles-1';
 const $=s=>document.querySelector(s),STORE='parlor-2026-v1';
 const landscapeLayout=matchMedia('(orientation: landscape) and (min-width: 500px) and (max-width: 1050px) and (max-height: 500px)');
 const coarsePointer=matchMedia('(any-pointer: coarse)');
 const touchRack=()=>innerWidth<=760||landscapeLayout.matches||coarsePointer.matches;
 const tileStylePreferenceKey='parlor-tile-style-choice';
-const legalCallsPreferenceKey='parlor-legal-calls-only';
 const targetHandDisplayKey='parlor-target-hand-display';
 const tileNamesKey='parlor-show-tile-names';
-let legalCallsOnly=false;
+const blanksPreferenceKey='parlor-use-blanks';
+const sectionPreferenceKey='parlor-card-section';
+const cardSections=['All sections',...new Set(G.CARD.map(line=>line.section))];
 let targetHandDisplay='tiles';
-let tileStyle='mobile',hideConcealed=false,discardOrder='time',soundEnabled=false;
+let section='All sections';
+let tileStyle='mobile',hideConcealed=false,discardOrder='time',soundEnabled=false,blanksPreference=false;
 try{
  const chosenStyle=localStorage.getItem(tileStylePreferenceKey);
  const legacyStyle=localStorage.getItem('parlor-tile-style');
@@ -36,19 +39,23 @@ try{
  hideConcealed=localStorage.getItem('parlor-hide-concealed')==='true';
  discardOrder=localStorage.getItem('parlor-discard-order')==='suit'?'suit':'time';
  soundEnabled=localStorage.getItem('parlor-sound')==='true';
- legalCallsOnly=localStorage.getItem(legalCallsPreferenceKey)==='true';
+ blanksPreference=localStorage.getItem(blanksPreferenceKey)==='true';
+ const savedSection=localStorage.getItem(sectionPreferenceKey);
+ if(cardSections.includes(savedSection))section=savedSection;
  targetHandDisplay=localStorage.getItem(targetHandDisplayKey)==='line'?'line':'tiles';
  document.documentElement.classList.toggle('show-tile-names',localStorage.getItem(tileNamesKey)==='true');
 }catch{}
 const difficultyNames={easy:'Easy',standard:'Standard',hard:'Hard'};
 const difficultyNotes={easy:'Bots play exposed hands.',standard:'Bots play all card lines, including concealed hands.',hard:'Bots play all card lines and use visible tiles to judge which hands are within reach.'};
 let difficultyPreference='easy';try{difficultyPreference=G.normalizeDifficulty(localStorage.getItem('parlor-difficulty'));}catch{}
-let s;try{s=JSON.parse(localStorage.getItem(STORE));if(s?.version!==4)throw Error();}catch{s=null;}s||=newMatch(difficultyPreference);normalizeMatch(s);
+let s;try{s=JSON.parse(localStorage.getItem(STORE));if(s?.version!==4)throw Error();}catch{s=null;}s||=newMatch(difficultyPreference,blanksPreference);normalizeMatch(s);
 restorePracticeChoice(s);
-let selected=new Set(),pinned=G.CARD.some(c=>c.id===s.goalHandId)?s.goalHandId:null,goalKey=s.goalTargetKey||null,pickerOpen=localStorage.getItem('parlor-hand-picker-open')==='true',jokerTargetGroup=null,lastFreshKey='',matchingIds=new Set(),receivedIds=new Set(s.receivedIds||[]),neededDiscardKeys=new Set(),usableJokerIds=new Set(),winningJokerIds=new Set(),section=localStorage.getItem('parlor-card-section')||'All sections',sound=soundEnabled,passing=false,activePass=null,botTimer,toastTimer,wallLessonStep=0,mobileArrange=false,hintIds=[],lastDiscardShown=null;
+let selected=new Set(),pinned=G.CARD.some(c=>c.id===s.goalHandId)?s.goalHandId:null,goalKey=s.goalTargetKey||null,pickerOpen=localStorage.getItem('parlor-hand-picker-open')==='true',jokerTargetGroup=null,lastFreshKey='',matchingIds=new Set(),receivedIds=new Set(s.receivedIds||[]),neededDiscardKeys=new Set(),usableJokerIds=new Set(),winningJokerIds=new Set(),sound=soundEnabled,passing=false,activePass=null,botTimer,toastTimer,wallLessonStep=0,mobileArrange=false,hintIds=[],lastDiscardShown=null;
 let claims=[],winningClaim=null,pendingCallId=null,swaps=[],swapMessage='';
 let rankedHands=[],coachLines=[];
 let coachTradeoff=null,coachTable=null,coachAdvice=null;
+const handSuggestionLimit=5;
+const officialCardLink='<a href="https://nationalmahjonggleague.org/products/2026-official-hands-rules-card" target="_blank" rel="noopener noreferrer">Buy the official 2026 card</a>';
 const showingLines=()=>s.guidedPlay||pickerOpen;
 const hasJokersForCallFilter=()=>s.hands[0].some(tile=>tile.k==='J');
 const callFilterLine=()=>s.onlyChosenHandCalls?pinned:null;
@@ -140,7 +147,8 @@ function renderCenter(){if(s.phase==='ended'||s.phase==='matchEnded')return;cons
   const staging=latest&&pendingCallId===d.tile.id;
   const label=winningClaim?`Declare Mahjong with ${name} from ${player}`:`Call ${name} from ${player}`;
   const content=latest&&claims.length&&!staging?`<button class="discard-pickup" data-action="${winningClaim?'declare-discard':'begin-call'}" aria-label="${esc(label)}" title="${esc(label)}">${face}</button>`:face;
-  return `<span class="discard-wrapper ${d.claimed?'claimed':''} ${latest?'latest-discard-wrapper':''} ${needed?'needed-discard':''} ${staging?'staged-discard':''}" title="${player} discarded ${name}${d.claimed?' · claimed':''}${needed?' · Needed for your chosen hand':''}">${content}</span>`;
+  const status=d.reclaimedBy!==undefined?' · Swapped for a blank':d.claimed?' · Claimed':'';
+  return `<span class="discard-wrapper ${d.claimed?'claimed':''} ${latest?'latest-discard-wrapper':''} ${needed?'needed-discard':''} ${staging?'staged-discard':''}" title="${player} discarded ${name}${status}${needed?' · Needed for your chosen hand':''}">${content}</span>`;
  }).join('');
  el.innerHTML=`<div class="discards" id="discards" aria-label="Discard pool">${discards}</div>`;
  $('#discards').scrollTop=poolScroll;
@@ -188,6 +196,7 @@ function renderActions(){
   actions=G.winning(s.hands[0],s.exposed[0])?btn('Declare Mahjong','mahjong','small'):'';
   if(swaps.length===1)actions+=btn('Swap for joker',`exchange-joker-${swaps[0].joker}`,'outline small');
   else if(swaps.length>1)actions+=btn('Swap for joker','joker-choices','outline small');
+  if(G.blankExchangeOptions(s,0).length)actions+=btn('Swap a blank','blank-choices','outline small');
   actions+=btn('Discard','discard','small',selected.size!==1);icon='↑';
  }
  $('#phase-title').textContent=title;$('#phase-description').textContent=description;$('#phase-description').hidden=!description;$('#actions').innerHTML=actions;
@@ -213,12 +222,20 @@ function difficultyStatus(){
  const pending=current===difficultyPreference?'':`This round uses ${difficultyNames[current]}. The new level starts with the next deal. `;
  return pending+difficultyNotes[difficultyPreference];
 }
+function blanksStatus(){
+ const active=Boolean(s.useBlanks);
+ const size=`${G.deckSize(active)} tiles in this deal.`;
+ return active===blanksPreference?size:size+' Change applies to the next deal.';
+}
+function sectionOptions(){
+ return cardSections.map(value=>`<option value="${esc(value)}" ${section===value?'selected':''}>${value==='All sections'?'All categories':esc(value)}</option>`).join('');
+}
 function showSettings(){
- const sections=[...new Set(G.CARD.map(c=>c.section))];
  const difficultyOptions=G.BOT_DIFFICULTIES.map(level=>`<option value="${level}" ${difficultyPreference===level?'selected':''}>${difficultyNames[level]}</option>`).join('');
  const appearance=document.documentElement.dataset.appearance||'system';
  const appearanceOptions=Object.entries({system:'System',light:'Light',dark:'Dark'}).map(([value,label])=>`<option value="${value}" ${appearance===value?'selected':''}>${label}</option>`).join('');
- const installed=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+ const nativeApp=document.documentElement.hasAttribute('data-native-app');
+ const installed=nativeApp||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
  const installHelp=installed?'':`<details class="install-app">
   <summary>Install app</summary>
   <p><strong>iPhone or iPad</strong> In Safari, tap Share → Add to Home Screen. Turn on Open as Web App if shown, then tap Add.</p>
@@ -228,9 +245,10 @@ function showSettings(){
  show('Settings',`${installHelp}
   <div class="settings-fields"><label>Appearance<select data-appearance-control>${appearanceOptions}</select></label></div>
   <div class="settings-fields difficulty-setting"><label>Bot difficulty<select name="bot-difficulty" aria-describedby="difficulty-status">${difficultyOptions}</select></label><p id="difficulty-status" aria-live="polite">${difficultyStatus()}</p></div>
-  <div class="call-rules-setting">
-   <label class="settings-check"><input id="legal-calls-only" type="checkbox" ${legalCallsOnly?'checked':''}>Only allow calls that fit the card</label>
-   <button class="icon-button" type="button" data-action="call-rules-info" aria-label="About call rules">i</button>
+  <div class="blanks-setting">
+   <label class="settings-check"><input name="use-blanks" type="checkbox" aria-describedby="blanks-help blanks-status" ${blanksPreference?'checked':''}>Use blank tiles</label>
+   <p id="blanks-help">Adds four blanks. On your turn, swap one for a tile in the discards.</p>
+   <p id="blanks-status" aria-live="polite">${blanksStatus()}</p>
   </div>
   <div class="color-vision-setting">
    <label class="settings-check"><input name="color-vision-support" type="checkbox" aria-describedby="color-vision-note" ${document.documentElement.classList.contains('show-tile-names')?'checked':''}>Color vision support</label>
@@ -240,20 +258,12 @@ function showSettings(){
   <div class="settings-fields">
    <label>Target hand display<select name="target-hand-display"><option value="tiles" ${targetHandDisplay==='tiles'?'selected':''}>Tile preview</option><option value="line" ${targetHandDisplay==='line'?'selected':''}>Pin card line</option></select></label>
    <label>Discard order<select name="discard-order"><option value="time" ${discardOrder==='time'?'selected':''}>Order of play</option><option value="suit" ${discardOrder==='suit'?'selected':''}>Suit and number</option></select></label>
-   <label>Recommended section<select id="section-filter">${['All sections',...sections].map(x=>`<option ${section===x?'selected':''}>${x}</option>`).join('')}</select></label>
+   <label>Recommended section<select id="section-filter" name="recommended-section">${sectionOptions()}</select></label>
    <label class="settings-check"><input name="sound-toggle" type="checkbox" ${sound?'checked':''}>Sound</label>
   </div>
+  <a class="settings-privacy-link" href="https://jocelynrem.com/mahjong/help/#privacy" target="_blank" rel="noopener noreferrer">${nativeApp?'Privacy policy':'iPhone and iPad app privacy policy'}</a>
   <div class="modal-actions">${btn('Done','close')}${btn('Scores','scores','outline')}</div>`);
  modal.dataset.view='settings';
-}
-function showCallRulesInfo(){
- show('Calling discards',`<p>With this setting off, you can call a discard to make a set of three or more matching tiles, using jokers as needed. You can edit your selection or cancel before you expose it.</p>
-  <p>At a League table, another player can challenge a hand based on visible tiles. Here, you’ll see a warning if the new set and your earlier exposures fit no line on the card. If you choose Expose, a computer player immediately declares your hand dead.</p>
-  <p>Your draw and discard turns end for that round. The other players continue, and normal scoring still applies. Jokers in your earlier valid exposures can still be exchanged.</p>
-  <p>Turn on <strong>Only allow calls that fit the card</strong> to prevent those exposures. Winning discards are available in either mode.</p>
-  <p><a href="https://nmjlbulletins.blob.core.windows.net/bulletins/202601/index.html" target="_blank" rel="noopener">National Mah Jongg League rules and examples</a></p>
-  <div class="modal-actions">${btn('Back to Settings','call-rules-back')}</div>`);
- $('#modal [data-action="call-rules-back"]').focus();
 }
 function showJokerChoices(){
  if(swaps.length<2)return;
@@ -298,7 +308,13 @@ function showLearn(){
  else if(advice.kind==='watch')body='<p>Draw before choosing a discard. Use this panel afterward for tile-specific advice.</p>';
  if(advice.blocked.length)body=`<div class="hint-warning">${advice.blocked.map(b=>`<p>You still need ${b.need} ${esc(G.tileName(b.k))}, but only ${b.unseen} ${b.unseen===1?'copy is':'copies are'} unseen. Jokers cannot fill that single or pair.</p>`).join('')}${btn('Change hand','learn-hands','outline small')}</div>`+body;
  const tileHelp=body?`<section class="learn-advice"><h3>Tile advice</h3>${body}</section>`:'';
- show('Learn',`${practice}${tileHelp}<div class="learn-options">${btn('Charleston','charleston-help','outline')}${btn('How to play','rules','outline')}${btn('Tile guide','tiles','outline')}</div><details class="card-credit"><summary>2026 card &amp; copyright</summary><p>The 2026 Official Standard Hands and Rules card is published and copyrighted by the National Mah Jongg League, Inc. Mahjong Parlor is an independent practice game. Suggestions use Mahjong Parlor’s tile art and wording. Use your official card as the reference for each section and line.</p><p><a href="https://www.nationalmahjonggleague.org/store.aspx" target="_blank" rel="noopener">Get the official 2026 card ↗</a></p></details>${s.practiceSession?`<div class="modal-actions">${btn(regularReturn?'Resume saved game':'Start a regular game','return-game')}</div>`:''}`);modal.dataset.view='learn';
+ show('Learn',`${practice}${tileHelp}<div class="learn-options">${btn('Charleston','charleston-help','outline')}${btn('How to play','rules','outline')}${btn('Tile guide','tiles','outline')}</div>
+  <section class="card-credit">
+   <strong>Playing with the 2026 card</strong>
+   <p>Mahjong Parlor is an independent practice game. The National Mah Jongg League publishes the official card. Use your printed copy to look up each section and line.</p>
+   ${officialCardLink}
+  </section>
+  ${s.practiceSession?`<div class="modal-actions">${btn(regularReturn?'Resume saved game':'Start a regular game','return-game')}</div>`:''}`);modal.dataset.view='learn';
 }
 const formatScore=n=>n>0?`+${n}`:n<0?`−${Math.abs(n)}`:'0';
 function winSourceText(winType,discarder){
@@ -329,9 +345,22 @@ function showScores(){
 function showDiscards(){
  const items=displayDiscards(s.discards,'suit').map(({discard})=>{
   const needed=neededDiscardKeys.has(discard.tile.k);
-  return `<li>${tile(discard.tile,'mini',false,needed?'needed-history-tile':'')}${discard.claimed?'<small>Called</small>':''}${needed?'<span class="sr-only">Needed for your chosen hand</span>':''}</li>`;
+  const status=discard.reclaimedBy!==undefined?'Swapped':discard.claimed?'Called':'';
+  return `<li>${tile(discard.tile,'mini',false,needed?'needed-history-tile':'')}${status?`<small>${status}</small>`:''}${needed?'<span class="sr-only">Needed for your chosen hand</span>':''}</li>`;
  }).join('');
  show('Discards',items?`<ul class="discard-overview" role="list" aria-label="Discarded tiles in suit and number order" tabindex="0">${items}</ul>`:'<p>No discards yet.</p>');
+ modal.dataset.view='discards';
+}
+function showBlankChoices(){
+ const available=G.blankExchangeOptions(s,0);
+ if(!available.length)return;
+ const distinct=[...new Map(available.map(discard=>[discard.tile.k,discard])).values()];
+ const items=displayDiscards(distinct,'suit').map(({discard:{tile:item}})=>{
+  const label=esc(`Swap a blank for ${G.tileName(item.k)}`);
+  const face=tile(item,'mini',false,neededDiscardKeys.has(item.k)?'needed-history-tile':'');
+  return `<li><button class="blank-swap-choice" type="button" data-action="blank-swap-${item.id}" aria-label="${label}">${face}</button></li>`;
+ }).join('');
+ show('Swap a blank',`<p>Choose a discarded tile to take.</p><ul class="discard-overview" aria-label="Tiles available for a blank swap">${items}</ul>`);
  modal.dataset.view='discards';
 }
 function useGame(game){
@@ -345,11 +374,11 @@ function useGame(game){
  pendingCallId=null;jokerTargetGroup=null;mobileArrange=false;swapMessage='';receivedIds=new Set(s.receivedIds||[]);lastDiscardShown=null;
  modal.close();render();
 }
-function beginHand(){regularReturn=null;try{localStorage.removeItem('parlor-regular-game');}catch{}useGame(newMatch(difficultyPreference));}
-function advanceRound(){useGame({...nextRound(s,difficultyPreference),guidedPlay:s.guidedPlay});}
+function beginHand(){regularReturn=null;try{localStorage.removeItem('parlor-regular-game');}catch{}useGame(newMatch(difficultyPreference,blanksPreference));}
+function advanceRound(){useGame({...nextRound(s,difficultyPreference,blanksPreference),guidedPlay:s.guidedPlay});}
 function beginPractice(){
  if(!s.practiceSession){save();regularReturn=JSON.parse(JSON.stringify(s));try{localStorage.setItem('parlor-regular-game',JSON.stringify(regularReturn));}catch{}}
- useGame({...practiceGame(s,difficultyPreference),guidedPlay:true});
+ useGame({...practiceGame(s,difficultyPreference,blanksPreference),guidedPlay:true});
 }
 function returnToGame(){
  if(!regularReturn){beginHand();return;}
@@ -358,30 +387,22 @@ function returnToGame(){
 function declareDiscard(){const option=discardClaims(s).find(o=>o.win);if(!option)return;G.claim(s,0,option);selected.clear();render();}
 function jokerPlacements(target){return s.jokerPlacements?.[target?.key]||{};}
 const targetLabel=target=>[target.name,target.variant].filter(Boolean).join(' · ');
-function targetNotation(target,extraClass='',highlightKey=null){
- const description=[];
- const groups=notationBlocks(target).map(block=>{
-  const parts=block.map(({key,count,color,symbols})=>{
-   description.push(`${count} × ${G.tileName(key)}`);
-   const highlight=key===highlightKey?' preview-match':'';
-   return `<span class="${color}${highlight}">${esc(symbols)}</span>`;
-  });
-  return `<span class="hand-group" aria-hidden="true">${parts.join('')}</span>`;
- }).join('');
- const spoken=description.join(', ');
- const names=spoken.replaceAll('1 × ', '');
- return `<span class="hand-tiles ${extraClass}" role="img" aria-label="${esc(spoken)}">${groups}<span class="line-tile-names" aria-hidden="true">${esc(names)}</span></span>`;
+function matchesRecommendationFilters(target){
+ return (section==='All sections'||target.section===section)&&(!hideConcealed||!target.concealed);
 }
 function updateCoachHands(plan){
  if(!s.guidedPlay){
-  rankedHands=pickerOpen?recommendHands(s.hands[0],s.exposed[0],{section,hideConcealed,chosenKey:goalKey,jokerPlacements:s.jokerPlacements}):[];
+  rankedHands=pickerOpen?recommendHands(s.hands[0],s.exposed[0],{
+   section,hideConcealed,chosenKey:goalKey,jokerPlacements:s.jokerPlacements,
+   visible:G.visibleTileCounts(s),distanceFirst:true
+  }):[];
   coachLines=[];
   coachTradeoff=coachTable=coachAdvice=null;
   return;
  }
  const visible=G.visibleTileCounts(s);
  rankedHands=recommendHands(s.hands[0],s.exposed[0],{chosenKey:goalKey,jokerPlacements:s.jokerPlacements,visible});
- const allowed=rankedHands.filter(({target})=>(section==='All sections'||target.section===section)&&(!hideConcealed||!target.concealed));
+ const allowed=rankedHands.filter(({target})=>matchesRecommendationFilters(target));
  const focus=plan?assessHand(s.hands[0],s.exposed[0],plan.target,visible):allowed[0];
  coachLines=focus?[focus,...allowed.filter(row=>row.target.id!==focus.target.id).slice(0,1)]:[];
  coachTable=readTable(s,visible);
@@ -409,6 +430,7 @@ function coachMoveHeading(advice,hasWin,dead){
  if(dead)return 'Table watch';
  if(claims.length)return 'Call';
  if(advice.neededDiscard)return 'Last discard';
+ if(advice.blankSwap)return 'Blank swap';
  if(s.phase==='discard'&&swaps.length&&!selected.size)return 'Joker exchange';
  const headings={charleston:'Pass',courtesy:'Courtesy pass',charlestonChoice:'Second Charleston',discard:'Discard',draw:'Draw'};
  return headings[s.phase]||'Your move';
@@ -431,7 +453,7 @@ function renderCoachPreview(preview,next=false){
  const name=G.NAMES[preview.player];
  panel.querySelector('summary').textContent='See '+name+'’s possible hand';
  panel.querySelector('.coach-preview-line').textContent=targetLabel(target);
- panel.querySelector('.coach-preview-tiles').innerHTML=targetNotation(target,'',preview.tileKey);
+ panel.querySelector('.coach-preview-tiles').innerHTML=handPreview(target,preview.tileKey);
  const groups=G.compatible(target,s.exposed[preview.player])??[];
  const sizes=[...new Set(groups.filter(([k])=>k===preview.tileKey).map(([,n])=>n))];
  const groupTypes=['','single','pair','pung','kong','quint','sextet'];
@@ -544,39 +566,55 @@ function renderHands(){
  const oldScroll=s.guidedPlay?$('#hand-list')?.scrollTop||0:0;
  const focusedHand=panel.contains(document.activeElement)?document.activeElement.dataset.hand:null;
  const filterFocused=document.activeElement?.matches('#hands-panel [name="hide-concealed"]');
+ const categoryFocused=document.activeElement?.id==='suggested-category';
  const toggleFocused=document.activeElement?.id==='lines-toggle';
  const hand=s.hands[0],exposed=s.exposed[0];
- const rows=open&&!dead?rankedHands.filter(({target})=>(section==='All sections'||target.section===section)&&(!hideConcealed||!target.concealed)):[];
- if(s.guidedPlay&&pinned&&!dead){
-  const chosenIndex=rows.findIndex(row=>row.target.id===pinned);
-  if(chosenIndex>=0)rows[chosenIndex]=coachLines[0];
- }
+ const rows=open&&!dead?rankedHands.filter(({target})=>matchesRecommendationFilters(target)):[];
+ let pinOutsideFilter=null;
  if(pinnedLine){
   const index=rows.findIndex(({target})=>target.id===pinnedLine.id);
   if(index>=0)rows.splice(index,1);
   const {matched,missing}=G.evaluate(hand,exposed,pinnedLine);
-  rows.unshift({target:pinnedLine,away:matched<0?-1:missing,blocked:s.guidedPlay&&coachLines[0]?.blocked});
+  const row={target:pinnedLine,away:matched<0?-1:missing,blocked:s.guidedPlay&&coachLines[0]?.blocked};
+  if(open&&!matchesRecommendationFilters(pinnedLine))pinOutsideFilter=row;
+  else rows.unshift(row);
+ }else if(pinned){
+  const chosenIndex=rows.findIndex(row=>row.target.id===pinned);
+  if(chosenIndex>=0){
+   const [choice]=rows.splice(chosenIndex,1);
+   const coachedChoice=coachLines[0];
+   const chosenRow=coachedChoice?.target.id===pinned?coachedChoice:choice;
+   rows.splice(Math.min(chosenIndex,handSuggestionLimit-1),0,chosenRow);
+  }
  }
  const move=currentLineMove(s);
- const contents=rows.map(({target,away,blocked})=>{
+ function renderRow({target,away,blocked}){
   const chosen=goalKey===target.key;
   const pin=target.id===pinnedLine?.id;
   const distance=away<0?'':distanceMarkup(target.id,away,move);
   const line=`<button class="hand-card ${chosen?'chosen':''}" data-hand="${target.id}" data-target-key="${target.key}" data-away="${away}" aria-pressed="${chosen}">
-   <span class="hand-patterns"><span class="suggestion-label">${pin?'<span class="target-line-label">Target hand</span>':''}<strong>${esc(target.name)}</strong>${target.variant?`<span>${esc(target.variant)}</span>`:''}${away<0?'<span>No matching variation</span>':''}${chosen&&!pin?'<span class="following-badge">Chosen</span>':''}</span>${targetNotation(target)}</span>
+   <span class="suggestion-label">${pin?'<span class="target-line-label">Target hand</span>':''}<strong>${esc(target.name)}</strong>${target.variant?`<span>${esc(target.variant)}</span>`:''}${away<0?'<span>No matching variation</span>':''}${chosen&&!pin?'<span class="following-badge">Chosen</span>':''}</span>
    <span class="hand-values"><strong class="line-distance">${distance}</strong>${blocked?'<span>Blocked</span>':''}${target.concealed?'<span class="concealed-badge">C · Concealed</span>':''}<span class="card-points">${target.points} pt</span></span>
+   ${handPreview(target)}
   </button>`;
   return pin?`<div class="pinned-line-row">${line}<div class="goal-actions-inline"><button class="text-button" data-action="clear-goal">Clear</button></div></div>`:line;
- }).join('');
- const heading=s.guidedPlay?'<h2 id="line-heading" tabindex="-1">Choose a line</h2>':
-  `<button type="button" id="lines-toggle" class="text-button lines-toggle" data-action="toggle-hands" aria-expanded="${open}" aria-controls="card-lines"><span aria-hidden="true"></span>${open?'Card lines':'See all lines'}</button>`;
+ }
+ const contents=rows.slice(0,handSuggestionLimit-(pinOutsideFilter?1:0)).map(renderRow).join('');
+ const heading=s.guidedPlay?'<h2 id="line-heading" tabindex="-1">Suggested hands</h2>':
+  `<button type="button" id="lines-toggle" class="text-button lines-toggle" data-action="toggle-hands" aria-expanded="${open}" aria-controls="card-lines"><span aria-hidden="true"></span>Suggested hands</button>`;
  const filter=open?`<label class="hide-concealed"><input name="hide-concealed" type="checkbox" ${hideConcealed?'checked':''}>Hide concealed hands</label>`:'';
+ const category=open?`<label class="suggestion-category">Category <select id="suggested-category" name="recommended-section">${sectionOptions()}</select></label>`:'';
  const empty='<p class="empty-recommendations">'+(dead?'No matching lines.':'No hands match your current filters.')+'</p>';
- const list=`<div id="hand-list" class="ordered-hands ranked-hands">${contents||empty}</div>`;
- panel.innerHTML=`<div class="card-intro">${heading}${filter}</div><div id="card-lines"${open?'':' hidden'}>${open?list:''}</div>${!open&&pinnedLine?list:''}`;
+ const list=`<div id="hand-list" class="ordered-hands ranked-hands">${pinOutsideFilter?renderRow(pinOutsideFilter):''}${contents||empty}</div>`;
+ const printedCardNote=`<div class="suggested-hands-note"><p>Independent practice with your printed 2026 NMJL card.</p>${officialCardLink}</div>`;
+ panel.innerHTML=`<div class="card-intro">${heading}${filter}${category}</div><div id="card-lines"${open?'':' hidden'}>${open?list+printedCardNote:''}</div>${!open&&pinnedLine?list:''}`;
  if(oldScroll)$('#hand-list').scrollTop=oldScroll;
- if(focusedHand)panel.querySelector('[data-hand="'+CSS.escape(focusedHand)+'"]')?.focus({preventScroll:true});
+ if(focusedHand){
+  const row=panel.querySelector('[data-hand="'+CSS.escape(focusedHand)+'"]');
+  (row??$('#line-heading, #lines-toggle'))?.focus({preventScroll:true});
+ }
  if(filterFocused)$('#hands-panel [name="hide-concealed"]')?.focus({preventScroll:true});
+ if(categoryFocused)$('#suggested-category')?.focus({preventScroll:true});
  if(toggleFocused)$('#lines-toggle')?.focus({preventScroll:true});
 }
 function targetFor(id,key){return id?G.TARGETS.find(t=>t.id===id&&t.key===key)??G.best(s.hands[0],s.exposed[0],id)?.target:null;}
@@ -682,7 +720,8 @@ function renderMatchEnd(){
 }
 function render(){
  normalizeMatch(s);
- s.allowDeadHands=!legalCallsOnly;
+ // Older saved rounds can carry the retired Settings filter.
+ delete s.allowDeadHands;
  const received=prepareTable(s);if(received!==null)receivedIds=new Set(received);
  if(s.dealer!==0&&beforeFirstPass(s))G.declare(s,s.dealer);
  if(Array.isArray(s.rackOrder))s.rackOrder=retainRackOrder(s.hands[0],s.rackOrder);
@@ -695,7 +734,8 @@ function render(){
  const plan=currentPlan();
  for(const {kind,player,key} of G.takeOpponentMoves(s)){
   const name=G.NAMES[player],tile=G.tileName(key);
-  tableNoticeQueue.push({message:kind==='call'?`${name} called ${tile}.`:`${name} swapped ${tile} for a joker.`});
+  const message=kind==='call'?`${name} called ${tile}.`:kind==='blank-swap'?`${name} swapped a blank for ${tile}.`:`${name} swapped ${tile} for a joker.`;
+  tableNoticeQueue.push({message});
  }
  showNextTableNotice();
  winningClaim=claims.find(option=>option.win);
@@ -821,8 +861,12 @@ function renderTableTools(){
 }
 function scheduleBot(){clearTimeout(botTimer);if(modal.open)return;if(s.phase==='wallSetup'){botTimer=setTimeout(()=>{if(s.setupStep<=s.wallIndex)s.setupStep++;else G.finishSetup(s);render();},s.setupStep===0?900:1800);return;}if(s.phase==='wallPush'){botTimer=setTimeout(()=>{finishWallPush(s);render();},1800);return;}if(s.turn!==0&&['draw','discard'].includes(s.phase))botTimer=setTimeout(()=>{G.botStep(s);selected.clear();playSound();render();},1100);}
 function charlestonHelp(){show('Charleston rules',`<p>Everyone exchanges tiles at the same time. Your right is Mabel, across is Rose, and left is June. You keep the same number of tiles on your rack after every pass.</p><div class="lesson-sequence"><strong>1. First Charleston · required</strong><span>RIGHT → ACROSS → LEFT</span><p>Choose 3 unwanted tiles each time. The third pass (left) allows a blind pass.</p><strong>2. Second Charleston · optional</strong><span>LEFT → ACROSS → RIGHT</span><p>Any player can stop before this round begins. Once begun, complete all 3 passes. The final right pass allows a blind pass.</p><strong>3. Courtesy pass · optional</strong><span>ACROSS · 0, 1, 2, OR 3 TILES</span><p>You exchange with Rose across the table. Mabel and June make their own agreement. Here, Rose accepts your choice; Mabel and June agree on 3 each.</p></div><h3>What is a blind pass?</h3><p>On the first left or final right, you can keep more of your rack. Select fewer than 3 of your own tiles. The rest are taken from the packet coming to you and passed onward <strong>without looking</strong>. Select none to pass all 3 incoming tiles unseen.</p><p><strong>Never pass jokers.</strong> Our arrows show the route; received tiles have a small NEW marker. The next pass is ready automatically. Unseen tiles stay face down.</p><div class="modal-actions">${btn('Back to the table','close')}${btn('See card rules','card-rules','outline')}</div>`,'');}
-function rules(){show('How to play',`<p>Build a 14-tile hand that matches a line on your 2026 NMJL card. The table uses the 2026 card’s allowed hands, suit variations, and joker rules.</p><h3>First, the Charleston</h3><p>Pass right, across, left. A second round (left, across, right) is optional, followed by an optional courtesy pass across. Jokers stay on your rack.</p>${btn('Walk me through the Charleston','charleston-help','outline small')}<h3>Then, draw and discard</h3><p>East begins with 14 tiles and discards first. East rotates to the next player each hand. On later turns, draw a tile, consider a joker exchange, then discard.</p><h3>Calling a tile</h3><p>We pause when you can make an exposure or win on a discard. Settings lets you limit calls to exposures that fit the card. Singles and pairs can only be called for Mahjong. Concealed hands cannot have prior exposures.</p><p>Use the <strong>Calls</strong> button under your rack to switch between all eligible calls and calls that help the hand you’re going for. Winning calls always appear.</p><h3>Jokers and dragons</h3><p>Gold highlights show usable jokers while leaving them unassigned. To place one in your chosen hand, click a faded space in a group of three or more, then click the joker on your rack. Click its J badge to free it. Called exposures let you select your own tiles, including jokers. Jokers can fill identical groups of 3 or more, never singles or pairs. Replace a joker in an exposure with its natural tile on your turn. Bams match green dragons; craks match red; dots match white (soap). A zero is a white dragon, not a joker.</p><h3>Choose a hand to practice</h3><p>The hand list shows all card lines, starting with the closest. Each row shows one way to build the hand with your current tiles. Choose a row to highlight matching tiles and keep that target below your rack.</p><p>You have unlimited thinking time. A computer player calls your hand dead if you commit an exposure that fits no card line. The game scores four rounds before declaring a winner.</p><div class="modal-actions">${btn('Let’s play','close')}${btn('Read the rules','card-rules','outline')}</div>`,'AMERICAN MAHJONG · 2026');}
-function tileGuide(){show('Tile guide',`<p>A standard American set has 152 tiles: 108 suit tiles, 28 winds and dragons, 8 flowers, and 8 jokers.</p>${[['Bams',['B1','B2','B3','B4','B5','B6','B7','B8','B9']],['Craks',['C1','C2','C3','C4','C5','C6','C7','C8','C9']],['Dots',['D1','D2','D3','D4','D5','D6','D7','D8','D9']],['Winds',['E','S','W','N']],['Dragons',['G','R','H']],['Special',['F','J']]].map(([l,ks])=>`<div class="tile-guide-row"><label>${l}</label>${ks.map(k=>tile(k,'mini')).join('')}</div>`).join('')}<p><strong>White dragon = soap = 0.</strong> It can be a dragon or the zero in a year hand. Flowers are interchangeable; jokers have their own rules.</p>`,'THE TILE GUIDE');}
+function rules(){show('How to play',`<p>Build a 14-tile hand that matches a line on your 2026 NMJL card. The table uses the 2026 card’s allowed hands, suit variations, and joker rules.</p><h3>First, the Charleston</h3><p>Pass right, across, left. A second round (left, across, right) is optional, followed by an optional courtesy pass across. Jokers stay on your rack.</p>${btn('Walk me through the Charleston','charleston-help','outline small')}<h3>Then, draw and discard</h3><p>East begins with 14 tiles and discards first. East rotates to the next player each hand. On later turns, draw a tile, consider a joker exchange, then discard.</p><h3>Calling a tile</h3><p>We pause when you can make an exposure or win on a discard. Singles and pairs can only be called for Mahjong. Concealed hands cannot have prior exposures.</p><p>Use the <strong>Calls</strong> button under your rack to switch between all eligible calls and calls that help the hand you’re going for. Winning calls always appear.</p><h3>Jokers and dragons</h3><p>Gold highlights show usable jokers while leaving them unassigned. To place one in your chosen hand, click a faded space in a group of three or more, then click the joker on your rack. Click its J badge to free it. Called exposures let you select your own tiles, including jokers. Jokers can fill identical groups of 3 or more, never singles or pairs. Replace a joker in an exposure with its natural tile on your turn. Bams match green dragons; craks match red; dots match white (soap). A zero is a white dragon, not a joker.</p><h3>Choose a hand to practice</h3><p>Suggested hands shows up to five lines that fit your rack. Choose one to highlight matching tiles and keep it as your target. Use your printed 2026 NMJL card for the full list.</p><p>You have unlimited thinking time. A computer player calls your hand dead if you commit an exposure that fits no card line. The game scores four rounds before declaring a winner.</p><div class="modal-actions">${btn('Let’s play','close')}${btn('Read the rules','card-rules','outline')}</div>`,'AMERICAN MAHJONG · 2026');}
+function tileGuide(){
+ const groups=[['Bams',['B1','B2','B3','B4','B5','B6','B7','B8','B9']],['Craks',['C1','C2','C3','C4','C5','C6','C7','C8','C9']],['Dots',['D1','D2','D3','D4','D5','D6','D7','D8','D9']],['Winds (4 each)',['E','S','W','N']],['Dragons (4 each)',['G','R','H']],['8 Flowers · 8 Jokers',['F','J']],['4 optional blanks',[G.BLANK]]];
+ const rows=groups.map(([label,keys])=>`<div class="tile-guide-row"><label>${label}</label>${keys.map(k=>tile(k,'mini')).join('')}</div>`).join('');
+ show('Tile guide',`<p>A standard deck has 152 tiles. With four optional blanks, it has 156.</p>${rows}<p><strong>White dragon = soap = 0.</strong> It can be a dragon or the zero in a year hand.</p><p>Blanks follow house rules. You can pass them in the Charleston or swap them for a tile from the discards on your turn. Discarded blanks and jokers stay in the pool.</p>`,'THE TILE GUIDE');
+}
 function cancelPass(){
  if(activePass){activePass.cancelled=true;activePass.layer?.remove();activePass=null;}
  passing=false;
@@ -859,7 +903,7 @@ function roundReviewMarkup(round,action=''){
   const won=player===winner;
   const score=round.scoreResult?.mode==='tournament'?round.scoreResult.deltas[player]:0;
   const distance=won?'Mahjong':G.isDeadHand(round,player)?'Dead hand':missing===null?'No eligible line':`${missing} ${missing===1?'tile':'tiles'} away`;
-  const line=target?`<div class="review-line">${esc(targetLabel(target))}${won?' · '+target.points+' card pts':''}${target.concealed?' · Concealed':''}</div>${targetNotation(target,'review-notation')}`:'';
+  const line=target?`<div class="review-line">Target · ${esc(targetLabel(target))}${won?' · '+target.points+' card pts':''}${target.concealed?' · Concealed':''}</div>${handPreview(target)}`:'';
   const matched=groups.map(group=>`<span class="winning-group ${group.exposed?'winning-exposed':''}">${faces(group.tiles)}</span>`).join('');
   const extra=extras.length?`<span class="review-extra"><span class="review-extra-label">Extra tiles</span><span class="winning-group">${faces(extras)}</span></span>`:'';
   return `<article class="review-hand${won?' review-winner':''}"><div class="review-hand-head"><strong>${G.NAMES[player]}</strong><span>${[distance,score?formatScore(score):''].filter(Boolean).join(' · ')}</span></div>${line}<div class="review-tiles">${matched}${extra}</div></article>`;
@@ -873,7 +917,8 @@ function roundReviewMarkup(round,action=''){
    </div>
    ${wall.length?`<div class="review-tiles">${faces([...wall].reverse())}</div>`:''}
   </section>`:'';
- return `<div class="round-result"><div class="round-result-head"><div><h2>${title}</h2>${source?`<p class="round-win-source">${esc(source)}</p>`:''}</div>${action}</div><div class="round-hands">${cards.join('')}</div>${wallReview}</div>`;
+ const reviewActions=action?`<div class="round-result-actions">${round.discards?.length?'<button type="button" class="button outline" data-action="show-discards" aria-label="Show all discards" aria-haspopup="dialog">Discards</button>':''}${action}</div>`:'';
+ return `<div class="round-result"><div class="round-result-head"><div><h2>${title}</h2>${source?`<p class="round-win-source">${esc(source)}</p>`:''}</div>${reviewActions}</div><div class="round-hands">${cards.join('')}</div>${wallReview}</div>`;
 }
 function renderSelection(){
  document.querySelectorAll('#rack [data-tile]').forEach(t=>{
@@ -956,6 +1001,18 @@ function swapExposedJoker(id){
  returned?.scrollIntoView({block:'nearest',inline:'nearest'});
  returned?.focus({preventScroll:true});
 }
+function swapDiscardForBlank(id){
+ const blank=s.hands[0].find(tile=>tile.k===G.BLANK);
+ if(!blank||!exchangeBlank(s,id))return;
+ modal.close();
+ selected.clear();receivedIds.delete(blank.id);receivedIds.add(id);
+ if(Array.isArray(s.rackOrder))s.rackOrder=s.hands[0].map(tile=>tile.id);
+ swapMessage=`Swapped a blank for ${G.tileName(s.hands[0].find(tile=>tile.id===id).k)}.`;
+ playSound();render();
+ const returned=$('#rack [data-tile="'+id+'"]');
+ returned?.scrollIntoView({block:'nearest',inline:'nearest'});
+ returned?.focus({preventScroll:true});
+}
 function arrangeTile(id,insertion){if(passing||s.phase==='wallSetup')return;if(moveRackTile(s.hands[0],id,insertion)){s.rackOrder=s.hands[0].map(t=>t.id);render();$('#rack [data-tile="'+id+'"]').focus({preventScroll:true});}}
 function discardTile(id){if(passing||s.turn!==0||s.phase!=='discard'||!s.hands[0].some(t=>t.id===id))return;G.discard(s,id);selected.clear();playSound();render();}
 installRackArrangement({rack:$('#rack'),canArrange:e=>!passing&&!['wallSetup','ended','matchEnded'].includes(s.phase)&&(e?.pointerType!=='touch'||mobileArrange),onMove:arrangeTile,onPause:()=>clearTimeout(botTimer),onResume:scheduleBot});
@@ -994,10 +1051,10 @@ document.addEventListener('click',async e=>{
  if(a!=='show-discards'&&!(a==='close'&&modal.dataset.view==='discards')&&!a.startsWith('goal-joker-group-')&&!a.startsWith('free-goal-joker-'))jokerTargetGroup=null;
  try{
  if(a==='settings'||a==='tile-styles'){showSettings();}
- else if(a==='call-rules-info'){showCallRulesInfo();}
- else if(a==='call-rules-back'){showSettings();$('#modal [data-action="call-rules-info"]').focus();}
  else if(a==='show-discards'){showDiscards();}
  else if(a==='joker-choices'){showJokerChoices();}
+ else if(a==='blank-choices'){showBlankChoices();}
+ else if(a.startsWith('blank-swap-')){swapDiscardForBlank(Number(a.slice('blank-swap-'.length)));}
  else if(a==='learn'||a==='hint'){showLearn();}
  else if(a==='open-coach'){
   s.guidedPlay=true;s.coachCollapsed=false;
@@ -1072,15 +1129,15 @@ $('#call-filter-toggle').addEventListener('click',()=>{
  render();
 });
 document.addEventListener('change',e=>{
+ if(e.target.name==='use-blanks'){
+  blanksPreference=e.target.checked;
+  try{localStorage.setItem(blanksPreferenceKey,String(blanksPreference));}catch{}
+  $('#blanks-status').textContent=blanksStatus();return;
+ }
  if(e.target.name==='color-vision-support'){
   document.documentElement.classList.toggle('show-tile-names',e.target.checked);
   try{localStorage.setItem(tileNamesKey,String(e.target.checked));}catch{}
   return;
- }
- if(e.target.id==='legal-calls-only'){
-  legalCallsOnly=e.target.checked;
-  try{localStorage.setItem(legalCallsPreferenceKey,String(legalCallsOnly));}catch{}
-  render();return;
  }
  if(e.target.name==='bot-difficulty'){
   difficultyPreference=G.normalizeDifficulty(e.target.value);
@@ -1100,7 +1157,12 @@ document.addEventListener('change',e=>{
  if(e.target.name==='sound-toggle'){sound=e.target.checked;try{localStorage.setItem('parlor-sound',String(sound));}catch{}playSound();return;}
  if(e.target.name==='hide-concealed'){hideConcealed=e.target.checked;try{localStorage.setItem('parlor-hide-concealed',String(hideConcealed));}catch{}render();return;}
  if(e.target.name==='tile-style'){applyTileStyle(e.target.value);return;}
- if(e.target.id==='section-filter'){section=e.target.value;try{localStorage.setItem('parlor-card-section',section);}catch{}render();}
+ if(e.target.name==='recommended-section'&&cardSections.includes(e.target.value)){
+  section=e.target.value;
+  try{localStorage.setItem(sectionPreferenceKey,section);}catch{}
+  const list=$('#hand-list');if(list)list.scrollTop=0;
+  render();
+ }
 });
 modal.addEventListener('close',()=>{modal.classList.remove('tile-style-modal');scheduleBot();});
 window.addEventListener('pageshow',e=>{

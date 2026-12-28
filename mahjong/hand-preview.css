@@ -1,0 +1,44 @@
+.hand-preview {
+  display: block;
+  min-width: 0;
+  width: 100%;
+  text-align: left;
+}
+.preview-rack {
+  display: flex;
+  gap: 1px;
+  max-width: 29rem;
+  padding-block: 1px 3px;
+}
+.preview-tile {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  aspect-ratio: 60 / 77;
+  border-radius: 12%;
+  background: var(--tile-face);
+  box-shadow: inset 0 0 0 1px #9fb6bc, 0 2px 0 #76969e;
+}
+.preview-tile + .group-start { margin-inline-start: 1.35%; }
+.preview-tile > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  font: 400 16px Ranchers, "Arial Black", sans-serif;
+  pointer-events: none;
+}
+.preview-tile.preview-match {
+  background: var(--tile-match-face);
+  box-shadow: inset 0 0 0 1px var(--tile-match-ink), 0 3px 0 var(--tile-match-ink);
+  transform: translateY(-2px);
+}
+.line-tile-names {
+  display: none;
+  margin-top: 5px;
+  color: var(--parlor-muted);
+  font: 500 13px/1.4 var(--sans);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.show-tile-names .line-tile-names { display: block; }

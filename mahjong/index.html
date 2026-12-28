@@ -10,25 +10,28 @@
  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
  <script src="js/appearance.js?v=dark-mode-1"></script>
  <link rel="stylesheet" href="./palette.css?v=dark-mode-1">
- <link rel="stylesheet" href="style.css?v=coach-panel-2">
+ <link rel="stylesheet" href="style.css?v=tile-previews-1">
+ <link rel="stylesheet" href="hand-preview.css?v=tile-previews-1">
  <link rel="stylesheet" href="../assets/portfolio-return.css?v=3">
 </head>
 <body>
  <header class="site-header">
   <a class="brand" href="./" aria-label="The Mahjong Parlor home"><svg class="brand-flower" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><use href="./icons/flower.svg?v=teal-bloom-1#flower"/></svg><span>the mahjong <i>parlor</i></span></a>
-  <button type="button" class="settings-button header-menu-toggle" id="game-menu-toggle" aria-label="Game menu" aria-expanded="false" aria-controls="header-actions"><span aria-hidden="true"></span></button>
-  <div class="header-actions" id="header-actions" role="group" aria-label="Game shortcuts">
+  <div class="header-controls">
    <a class="settings-button header-sprint" href="./rack-sprint/"><span>Rack <em>Sprint</em></span></a>
-   <button type="button" class="settings-button header-coach" id="table-coach" data-action="open-coach" aria-controls="play-coach" hidden>Coach me</button>
-   <button class="settings-button header-learn" data-action="learn" aria-label="Learn and hints">Learn</button>
-   <button class="settings-button header-settings" data-action="settings" aria-label="Settings">
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false">
-     <path d="M3 5h5m5 0h8M3 12h11m5 0h2M3 19h3m5 0h10"/>
-     <circle cx="10.5" cy="5" r="2.5"/><circle cx="16.5" cy="12" r="2.5"/><circle cx="8.5" cy="19" r="2.5"/>
-    </svg>
-    <span>Settings</span>
-   </button>
-   <button class="button outline header-new-game" data-action="new"><span aria-hidden="true">＋</span> New game</button>
+   <button type="button" class="settings-button header-menu-toggle" id="game-menu-toggle" aria-label="Game menu" aria-expanded="false" aria-controls="header-actions"><span aria-hidden="true"></span></button>
+   <div class="header-actions" id="header-actions" role="group" aria-label="Game shortcuts">
+    <button type="button" class="settings-button header-coach" id="table-coach" data-action="open-coach" aria-controls="play-coach" hidden>Coach me</button>
+    <button class="settings-button header-learn" data-action="learn" aria-label="Learn and hints">Learn</button>
+    <button class="settings-button header-settings" data-action="settings" aria-label="Settings">
+     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false">
+      <path d="M3 5h5m5 0h8M3 12h11m5 0h2M3 19h3m5 0h10"/>
+      <circle cx="10.5" cy="5" r="2.5"/><circle cx="16.5" cy="12" r="2.5"/><circle cx="8.5" cy="19" r="2.5"/>
+     </svg>
+     <span>Settings</span>
+    </button>
+    <button class="button outline header-new-game" data-action="new"><span aria-hidden="true">＋</span> New game</button>
+   </div>
   </div>
 
  </header>
@@ -55,10 +58,7 @@
       <button class="text-button charleston-help" data-action="charleston-help">How it works</button>
      </div>
     </div>
-    <div class="table-tools">
-     <p id="opponent-move" class="opponent-move" role="status"></p>
-     <button type="button" class="settings-button table-discards" id="table-discards" data-action="show-discards" aria-haspopup="dialog" hidden>Show all discards</button>
-    </div>
+    <p id="opponent-move" class="opponent-move" role="status"></p>
     <div class="table-stage"><div class="table" id="table">
      <div class="corner corner-tl">✧</div><div class="corner corner-tr">✧</div><div class="corner corner-bl">✧</div><div class="corner corner-br">✧</div>
      <div class="opponent-row"><div class="opponent west" id="seat3"></div><div class="opponent north" id="seat2"></div><div class="opponent east" id="seat1"></div></div>
@@ -75,6 +75,7 @@
           <span class="call-filter-label" aria-live="polite">Calls: All eligible</span>
          </button>
          <span class="sr-only" id="call-filter-help">Switch between all eligible calls and calls that help the hand you’re going for. Winning calls always appear.</span>
+         <button type="button" class="table-text-button" id="table-discards" data-action="show-discards" aria-label="Show all discards" aria-haspopup="dialog" hidden>Discards</button>
          <button data-action="sort" class="table-text-button" title="Arrange tiles by suit">Sort</button>
          <button id="arrange-toggle" data-action="arrange" class="table-text-button mobile-arrange" aria-pressed="false">Arrange</button>
         </div>
@@ -95,7 +96,7 @@
     <section id="hand-focus" class="hand-focus" aria-label="Target hand" aria-live="polite" hidden></section>
     </div>
     <div class="line-column">
-    <aside class="side-panel" aria-label="Card lines">
+    <aside class="side-panel" aria-label="Hand suggestions">
      <div id="hands-panel"></div>
     </aside>
     <section id="play-coach" class="play-coach" aria-labelledby="coach-heading" hidden>
@@ -143,6 +144,6 @@
   </div>
  </template>
  <dialog id="modal" aria-labelledby="modal-title"><div class="modal-top"><span class="eyebrow" id="modal-eyebrow"></span><button class="icon-button" data-action="close" aria-label="Close dialog">×</button></div><div id="modal-content"></div></dialog>
- <script type="module" src="js/app.mjs?v=coach-panel-2"></script>
+ <script type="module" src="js/app.mjs?v=tile-previews-1"></script>
 </body>
 </html>

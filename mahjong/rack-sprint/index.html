@@ -9,8 +9,9 @@
  <link rel="icon" href="../icons/flower.svg?v=teal-bloom-1" type="image/svg+xml">
  <script src="../js/appearance.js?v=dark-mode-1"></script>
  <link rel="stylesheet" href="../palette.css?v=dark-mode-1">
- <link rel="stylesheet" href="./style.css?v=dark-mode-1">
- <script type="module" src="./game.mjs?v=sprint-six-1"></script>
+ <link rel="stylesheet" href="./style.css?v=tile-previews-1">
+ <link rel="stylesheet" href="../hand-preview.css?v=tile-previews-1">
+ <script type="module" src="./game.mjs?v=tile-previews-1"></script>
 </head>
 <body>
  <header class="masthead">
@@ -21,10 +22,13 @@
   <section id="intro" class="intro" aria-labelledby="intro-heading">
    <div class="intro-copy">
     <h1 id="intro-heading" class="poster-title">Rack <em>Sprint</em></h1>
-    <p>6 racks. Pick the line that needs the fewest tiles. Close picks earn points, too.</p>
+    <p>6 racks. Pick the closest hand and earn points for near misses.</p>
     <div class="start-actions">
      <button type="button" id="start" class="primary-button">Start sprint <span aria-hidden="true">→</span></button>
      <label class="timer-toggle"><input type="checkbox" data-timer-toggle checked><span class="switch" aria-hidden="true"></span>20s timer</label>
+    </div>
+    <div class="sprint-card-note">Independent practice with your printed card.<br>
+     <a href="https://nationalmahjonggleague.org/products/2026-official-hands-rules-card" target="_blank" rel="noopener noreferrer">Buy the official 2026 NMJL card</a>
     </div>
    </div>
    <div class="hero-art" aria-hidden="true">

@@ -1,4 +1,4 @@
-import {newGame} from './engine.mjs?v=wind-sort-1';
+import {newGame} from './engine.mjs?v=blank-tiles-1';
 
 export function normalizeMatch(s){
  if(s.practiceSession||s.matchRound)return s;
@@ -10,14 +10,14 @@ export function normalizeMatch(s){
  }
  return s;
 }
-export function newMatch(difficulty){
+export function newMatch(difficulty,useBlanks=false){
  const dealer=Math.floor(Math.random()*4);
- return {...newGame('random',{dealer,difficulty}),matchRound:1,matchStartDealer:dealer};
+ return {...newGame('random',{dealer,difficulty,useBlanks}),matchRound:1,matchStartDealer:dealer};
 }
-export function nextRound(s,difficulty=s.difficulty){
+export function nextRound(s,difficulty=s.difficulty,useBlanks=s.useBlanks){
  normalizeMatch(s);
  if(s.phase!=='ended'||s.practiceSession||s.matchRound>=4)throw Error('Finish this round before starting the next one.');
- return {...newGame('random',{dealer:((s.dealer||0)+1)%4,difficulty,handNumber:(s.handNumber||1)+1,scores:s.scores,scoreHistory:s.scoreHistory}),matchRound:s.matchRound+1,matchStartDealer:s.matchStartDealer};
+ return {...newGame('random',{dealer:((s.dealer||0)+1)%4,difficulty,useBlanks,handNumber:(s.handNumber||1)+1,scores:s.scores,scoreHistory:s.scoreHistory}),matchRound:s.matchRound+1,matchStartDealer:s.matchStartDealer};
 }
 export function finishMatch(s){
  normalizeMatch(s);

@@ -83,6 +83,10 @@ function emblemArt(style,href,attributes){
 }
 export function faceArt(k,requestedStyle='modern'){
  const style=validStyle(requestedStyle),p=STYLES[style],n=Number(k.slice(1));let art='';
+ if(k==='X'){
+  const artClass=style==='mobile'?'mobile-tile-art':'tile-art';
+  return `<svg class="${artClass}" viewBox="0 0 40 56" aria-hidden="true" focusable="false"><text x="20" y="31" text-anchor="middle" fill="#4b4c58" font-family="sans-serif" font-size="10" font-weight="700">BLANK</text></svg>`;
+ }
  if(k==='F')return emblemArt(style,flowerMark,`color="${flowerInk}"`);
  if(k==='R'||k==='G'){
   const ink=k==='R'?p.crak:p.bam;

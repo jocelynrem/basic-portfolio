@@ -1,9 +1,9 @@
-import {newGame} from './engine.mjs?v=hand-outlook-1';
+import {newGame} from './engine.mjs?v=blank-tiles-1';
 
 // Practice has its own hand and points; the normal table is kept by the caller.
-export function practiceGame(previous,difficulty=previous.difficulty){
+export function practiceGame(previous,difficulty=previous.difficulty,useBlanks=previous.useBlanks){
  const dealer=previous.practiceSession?((previous.dealer||0)+1)%4:(previous.dealer||0);
- const game=newGame('guided',{dealer,difficulty,handNumber:previous.practiceSession?(previous.handNumber||1)+1:1,scores:previous.practiceSession?[...previous.scores]:[0,0,0,0],scoreHistory:previous.practiceSession?[...previous.scoreHistory]:[]});
+ const game=newGame('guided',{dealer,difficulty,useBlanks,handNumber:previous.practiceSession?(previous.handNumber||1)+1:1,scores:previous.practiceSession?[...previous.scores]:[0,0,0,0],scoreHistory:previous.practiceSession?[...previous.scoreHistory]:[]});
  return {...game,practiceSession:true,freePracticeChoice:true};
 }
 
