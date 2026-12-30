@@ -64,7 +64,6 @@ function picture(key){
  const d=details[key];
  return '<figure><button class="diagram" data-picture="'+key+'" aria-label="Enlarge '+d.label+' ('+d.where+')">'+pair(key)+'<span class="zoom">'+icon('ZoomIn')+'</span></button>'+(d.key?'<figcaption>'+d.key+'. <button data-picture="'+key+'">See all tools</button></figcaption>':'')+'</figure>';
 }
-const toolbarOne = () => step('Tap the <strong>white circle</strong> on either edge of the screen to open the toolbar.',picture('circle'));
 const pressHome = () => step('Press the <strong>Home</strong> button with the house symbol along the bottom of the board.',picture('home'));
 const privacy = () => '<div class="privacy compact">'+icon('ShieldCheck')+'<div><p>When students are present, <strong>enter your PIN only on the physical keyboard.</strong> Keep your keystrokes out of view.</p><p>Anyone at the unlocked board can access your email and Google Drive while you’re signed in. '+link('lock','Lock the board')+' when you step away.</p></div></div>';
 const selectTeacher=()=>step('On the lock screen, check the account name on the left. If it says <strong>Owner</strong> or <strong>Sub</strong>, tap the <strong>down arrow</strong> beside it.',picture('arrow'))+
@@ -72,7 +71,7 @@ const selectTeacher=()=>step('On the lock screen, check the account name on the 
 const topics = {
  lock:{title:'Lock & unlock the board',symbol:'LockKeyhole',color:'purple',
  body:()=>head('Lock before you step away')+
- '<p>First, '+link('pin','create your own PIN')+' for the <strong>Teacher</strong> account.</p>'+
+ '<p>First, '+link('pin','create your own PIN')+' for the <strong>Teacher</strong> profile.</p>'+
  steps(step('Swipe down from the <strong>top edge of the screen</strong> to open Quick Settings.'),
  step('Tap the <strong>onscreen Power icon</strong> just to the right of the gear, near the bottom of the left panel.',picture('shade')),
  step('Choose <strong>Lockdown</strong>. Check that the lock screen appears and <strong>Teacher</strong> asks for a PIN before you walk away.'))+
@@ -94,15 +93,15 @@ const topics = {
  title:'Sign in to the board',symbol:'UserRound',next:['pin','Create your own PIN'],
  body:()=>privacy()+'<p>Have your <strong>phone</strong> ready for verification and '+link('keyboard','connect the keyboard and mouse')+'.</p>'+steps(
   step('Press <strong>Power</strong> along the bottom edge to turn on the board.',picture('power')),
-  step('On the lock screen, tap the arrow beside the account name and choose <strong>Teacher</strong>. During setup, you’ll '+link('pin','create your own PIN')+'. If you’ve already set one, enter it on the physical keyboard when prompted.',picture('teacher')),
+  step('On the lock screen, tap the arrow beside the account name and choose the <strong>Teacher</strong> profile. During setup, you’ll '+link('pin','create your own PIN')+'. If you’ve already set one, enter it on the physical keyboard when prompted.',picture('teacher')),
   step('If you’re on the Home screen, open <strong>Drive</strong> and tap <strong>Sign in</strong> if prompted.',picture('drive')),
   step('When Google asks, enter your <strong>MCS email and password</strong> on the physical keyboard. Verify your sign-in on <strong>your phone</strong>.',
     note('If “Android Setup isn’t responding” appears, tap <strong>Close app</strong>. Then try signing in again. '+link('help','Get help if it happens again')+'.')),
   step('Tap your profile picture in Drive. Look for your school email to confirm you’re signed in.')
- )+note('Never enter your password or PIN on this website. If another teacher’s Google account appears or Teacher is missing, contact your school technology staff.')
+ )+note('Never enter your password or PIN on this website. If the <strong>Teacher profile</strong> is missing or another teacher’s Google account appears, contact your school technology staff.')
  },
  pin:{title:'Create your own PIN',symbol:'LockKeyhole',color:'purple',
- body:()=>privacy()+'<p>You choose your own PIN to unlock the <strong>Teacher</strong> account. First, '+link('keyboard','connect the keyboard')+'. If the board asks you to choose a screen lock, select <strong>PIN</strong> and go to step 5. Otherwise, start on the Home screen.</p>'+
+ body:()=>privacy()+'<p>You choose your own PIN to unlock the <strong>Teacher</strong> profile. First, '+link('keyboard','connect the keyboard')+'. If the board asks you to choose a screen lock, select <strong>PIN</strong> and go to step 5. Otherwise, start on the Home screen.</p>'+
  steps(step('Tap the <strong>Settings</strong> gear on the board.',picture('settings')),
  step('Tap <strong>Security &amp; privacy</strong>. On some boards this is called <strong>Security</strong>.'),
  step('Tap <strong>Device unlock</strong> if you see it.'),
@@ -111,7 +110,7 @@ const topics = {
  note('Your PIN is separate from your Google password. If a setting is missing or you’re asked for an unfamiliar PIN, contact your school technology staff.')
  },
  computer:{title:'Show my computer',symbol:'Laptop',next:['cables','Check the cables'],
- body:()=>steps(step('Wake your computer and make sure it’s connected to the board. '+link('cables','See the cable connections')+'.'),pressHome(),
+ body:()=>'<p>The included <strong>HDMI cable</strong> is a backup for connecting your computer. Store it when you don’t need it.</p>'+steps(step('Wake your computer and make sure it’s connected to the board. '+link('cables','See the cable connections')+'.'),pressHome(),
  step('Tap <strong>Source</strong> on the Home screen.',picture('source')),
  step('Tap the <strong>HDMI</strong> or <strong>USB-C</strong> input that lights up in white. If more than one is lit, match the label beside your cable.'),
  step('Open the lesson on your computer. You should see it on the board.'))+
@@ -119,7 +118,7 @@ const topics = {
  },
  cables:{title:'Check the cables',symbol:'Cable',next:['computer','Show my computer'],
  body:()=>'<p>Use the connection that matches your computer. The pictures show the ports on the front of the board.</p>'+head('HDMI and USB Touch')+
- '<p>Connect <strong>HDMI</strong> for picture and sound. Connect the matching <strong>USB Touch</strong> cable to control the computer from the board. Match the numbers, such as HDMI 1 and Touch 1.</p>'+picture('hdmi')+
+ '<p>The included <strong>HDMI cable</strong> is a backup for picture and sound. Store it when you don’t need it. Connect the matching <strong>USB Touch</strong> cable to control the computer from the board. Match the numbers, such as HDMI 1 and Touch 1.</p>'+picture('hdmi')+
  head('USB-C')+'<p>Connect a <strong>USB-C</strong> cable that carries video and data for both picture and touch. A charging-only cable won’t display your computer.</p>'+picture('usb')
  },
  apps:{title:'Open a lesson on the board',symbol:'FolderOpen',color:'teal',
@@ -128,14 +127,14 @@ const topics = {
  note('These boards run Android apps. For a program that runs only on your computer, '+link('computer','show your computer screen')+'.')
  },
  whiteboard:{title:'Use the whiteboard',symbol:'Presentation',color:'purple',
- body:()=>steps(toolbarOne(),step('Tap the pink <strong>Whiteboard</strong> icon just above the white circle.',picture('whiteboard')),
+ body:()=>steps(step('Tap the pink <strong>Whiteboard</strong> icon on the side toolbar.',picture('whiteboard')),
  step('Tap the <strong>pen</strong> at the bottom. Write with your finger or the stylus. Use the <strong>eraser</strong> to remove marks.',picture('whitepens')),
  step('Tap <strong>+</strong> near the bottom right for a new page. Tap the page controls beside it to return to an earlier page.'))+
  note('To write on a slide or website you already have open, use '+link('annotate','Annotation')+'.')
  },
  annotate:{title:'Mark up a lesson',symbol:'PencilLine',color:'orange',
- body:()=>'<p>First, open the slide, document, or website you want to write on.</p>'+steps(toolbarOne(),
- step('Tap <strong>Annotation</strong>, the red pen icon above Whiteboard.',picture('annotation')),
+ body:()=>'<p>First, open the slide, document, or website you want to write on.</p>'+steps(
+ step('Tap the red <strong>Annotation</strong> icon on the side toolbar.',picture('annotation')),
  step('Choose the <strong>pen</strong> or <strong>highlighter</strong> at the bottom and write over your lesson. Choose the <strong>cursor</strong> at the left to interact with the lesson again.',picture('markpens')),
  step('Tap the red <strong>Annotation</strong> icon again to save a screenshot and exit. Your original file stays the same.'))
  },
@@ -146,13 +145,13 @@ const topics = {
  },
  timer:{title:'Set a timer',symbol:'Timer',color:'teal',
  body:()=>steps(pressHome(),step('Tap the yellow <strong>Newline Classroom Tools</strong> app.',picture('tools')),
- step('Choose <strong>Timer</strong>. Set the countdown and tap <strong>Start</strong>.'))+head('While a lesson is open')+'<p>Tap the white circle at the side. Tap the purple <strong>Quick Access</strong> toolbox, then choose <strong>Classroom Tools</strong> if it’s available.</p>'+picture('quick')
+ step('Choose <strong>Timer</strong>. Set the countdown and tap <strong>Start</strong>.'))+head('While a lesson is open')+'<p>On the side toolbar, tap the purple <strong>Quick Access</strong> toolbox, then choose <strong>Classroom Tools</strong> if it’s available.</p>'+picture('quick')
  },
  sound:{title:'Volume & brightness',symbol:'Volume2',color:'orange',
  body:()=>'<p>Find the two buttons on the right end of the controls along the bottom of your board.</p>'+picture('sound')+head('Adjust the volume')+'<p>Press the <strong>speaker</strong> button briefly. Use the volume control that appears. If the room is still quiet, check the volume on your computer or video.</p>'+head('Adjust the brightness')+'<p>Press the <strong>sun</strong> button briefly and adjust the brightness on screen.</p>'+note('Holding either button for three seconds does something different. The sun freezes the picture and the speaker turns touch on or off.')
  },
  toolbar:{title:'Buttons & toolbar',symbol:'SlidersHorizontal',
- body:()=>head('Front buttons')+picture('controls')+'<p>From left to right, the buttons are <strong>Power</strong>, <strong>Settings</strong>, <strong>Home</strong>, <strong>Brightness</strong> and <strong>Volume</strong>. Press Home to return to the apps on the board.</p>'+head('Side toolbar')+'<p>Tap the <strong>white circle</strong> on either side of the screen to open or hide the toolbar.</p>'+picture('toolbar')+
+ body:()=>head('Front buttons')+picture('controls')+'<p>From left to right, the buttons are <strong>Power</strong>, <strong>Settings</strong>, <strong>Home</strong>, <strong>Brightness</strong> and <strong>Volume</strong>. Press Home to return to the apps on the board.</p>'+head('Side toolbar')+'<p>Look along either edge of the screen. If the toolbar is collapsed to a white circle, tap it to show the icons.</p>'+picture('toolbar')+
  '<div class="toolbar-list">'+[
  [21,'Sources','Press and hold for input options.'],[73,'Home','Return to the board’s Home screen.'],[124,'Annotation',link('annotate','Write on your lesson')+'.'],[177,'Whiteboard',link('whiteboard','Open a blank page')+'.'],[229,'White circle','Show or hide the toolbar.'],[282,'Quick Access','Find Classroom Tools and the '+link('timer','timer')+'.'],[332,'Sound','Adjust audio settings.'],[385,'Running apps','Switch between open apps.'],[437,'Back','Return to the previous screen.']
  ].map(([y,t,msg])=>'<div><span>'+photo('toolbar-icons',79,483,26,y-22,48,45)+'</span><p><strong>'+t+'</strong> '+msg+'</p></div>').join('')+'</div>'
@@ -162,7 +161,7 @@ const topics = {
  steps(step('Tap <strong>Close app</strong>. Try signing in again and verify your sign-in on <strong>your phone</strong>.'),
  step('If the message comes back, save any open work. Swipe down from the top of the board, tap the onscreen <strong>Power</strong> icon beside the gear and choose <strong>Restart</strong> if available.'),
  step('Choose <strong>Teacher</strong>, check that the board is online and retry '+link('sign-in','school sign-in')+'. If it happens again or you can’t restart, show the error to your school technology staff. Avoid a factory reset.'))+
- head('I can’t sign in or I don’t know the PIN')+'<p>On the lock screen, tap the arrow beside the account name and '+link('lock','choose Teacher')+'. If Teacher is missing or the PIN is unfamiliar, contact your school technology staff.</p>'+
+ head('I can’t sign in or I don’t know the PIN')+'<p>On the lock screen, tap the arrow beside the account name and '+link('lock','choose Teacher')+'. If the <strong>Teacher profile</strong> is missing or the PIN is unfamiliar, contact your school technology staff.</p>'+
  head('The keyboard or mouse isn’t responding')+'<p>Check both power switches and the battery tabs. Move the '+link('keyboard','USB receiver')+' to the other USB 3.0 port on the board. If students are present, wait until the physical keyboard works or the room is empty before entering your PIN.</p>'+
  head('My computer isn’t showing')+'<p>Wake the computer. Check '+link('cables','where the cables connect')+' and '+link('computer','choose the matching Source')+' on the board.</p>'+
  head('The screen is stuck')+'<p>If you froze the picture, hold the '+link('freeze','Brightness button')+' for three seconds to unfreeze it.</p>'+
@@ -170,7 +169,7 @@ const topics = {
  head('I can’t hear my lesson')+'<p>Check the '+link('sound','board volume')+' and make sure the video and computer aren’t muted.</p>'+
  note('If your screen looks different or you still need help, contact your school’s digital integration facilitator or technology staff.')
  },
- resources:{title:'Manuals & image credits',symbol:'BookOpen',body:()=>'<p>The lock screen photos show the Teacher account on a school board. The other screens, icons and hardware details come from Newline’s guides. Some board views combine those images. The USB receiver is illustrated. App positions and menus can vary by school setup.</p><ul class="resources"><li><a href="https://newline-interactive.com/wp-content/uploads/2026/06/720310153A-User-Manual_26QULT_3588_newline_EN_V02_US.pdf#page=75">Newline Q Ultra user manual – Quick Settings and Lockdown (pp. 68–69)</a></li><li><a href="https://support.google.com/android/answer/2668665?hl=en">Google’s help for an unresponsive Android app</a></li><li><a href="https://newline-interactive.com/wp-content/uploads/2026/06/Q-Ultra-Series-Quick-Start-Guide.pdf">Newline Q Ultra illustrated quick start (PDF)</a></li><li><a href="https://newline-interactive.com/wp-content/uploads/2026/04/360150146A-QSG_26Q-ULT_3588_newline_EN_V01_US.pdf">Newline Q Ultra front buttons and connections (PDF)</a></li><li><a href="https://www.logitech.com/assets/51191/2/wireless-combo-mk270-setup-guide.pdf">Logitech MK270 keyboard and mouse setup (PDF)</a></li><li><a href="https://support.google.com/android/answer/9079129?hl=en">Google’s screen lock instructions</a></li></ul><p>Guide icons by <a href="newline-guide/assets/lucide-license.txt">Lucide</a>. Typeface by <a href="newline-guide/fonts/OFL.txt">DM Sans</a>.</p>'}
+ resources:{title:'Manuals & image credits',symbol:'BookOpen',body:()=>'<p>The lock screen photos show the Teacher profile on a school board. The other screens, icons and hardware details come from Newline’s guides. Some board views combine those images. The USB receiver is illustrated. App positions and menus can vary by school setup.</p><ul class="resources"><li><a href="https://newline-interactive.com/wp-content/uploads/2026/06/720310153A-User-Manual_26QULT_3588_newline_EN_V02_US.pdf#page=75">Newline Q Ultra user manual – Quick Settings and Lockdown (pp. 68–69)</a></li><li><a href="https://support.google.com/android/answer/2668665?hl=en">Google’s help for an unresponsive Android app</a></li><li><a href="https://newline-interactive.com/wp-content/uploads/2026/06/Q-Ultra-Series-Quick-Start-Guide.pdf">Newline Q Ultra illustrated quick start (PDF)</a></li><li><a href="https://newline-interactive.com/wp-content/uploads/2026/04/360150146A-QSG_26Q-ULT_3588_newline_EN_V01_US.pdf">Newline Q Ultra front buttons and connections (PDF)</a></li><li><a href="https://www.logitech.com/assets/51191/2/wireless-combo-mk270-setup-guide.pdf">Logitech MK270 keyboard and mouse setup (PDF)</a></li><li><a href="https://support.google.com/android/answer/9079129?hl=en">Google’s screen lock instructions</a></li></ul><p>Guide icons by <a href="newline-guide/assets/lucide-license.txt">Lucide</a>. Typeface by <a href="newline-guide/fonts/OFL.txt">DM Sans</a>.</p>'}
 };
 const guide=$('#guide'),viewer=$('#viewer'),article=$('#steps');
 let origin=null;
