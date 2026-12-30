@@ -69,7 +69,7 @@ const pressHome = () => step('Press the <strong>Home</strong> button with the ho
 const privacy = () => '<div class="privacy compact">'+icon('ShieldCheck')+'<div><p>When students are present, <strong>enter your PIN only on the physical keyboard.</strong> Keep your keystrokes out of view.</p><p>Anyone at the unlocked board can access your email and Google Drive while you’re signed in. '+link('lock','Lock the board')+' when you step away.</p></div></div>';
 const selectTeacher=()=>step('On the lock screen, check the account name on the left. If it says <strong>Owner</strong> or <strong>Sub</strong>, tap the <strong>down arrow</strong> beside it.',picture('arrow'))+
  step('Choose <strong>Teacher</strong>. If Teacher is already selected, go straight to the PIN.',picture('teacher'));
-const batteryTip = 'If needed, replace the batteries in the Logitech MK270 keyboard (<strong>2 AAA</strong>) or mouse (<strong>1 AA</strong>). If you have a rechargeable model, charge it before use.';
+const batteryTip = 'Check the batteries or charge rechargeable devices.';
 const castStart = () =>
  '<div class="privacy compact">'+icon('ShieldCheck')+'<p><strong>Before sharing,</strong> turn on Do Not Disturb and close private apps. Students can see anything that appears on the mirrored screen.</p></div>'+
  '<p>Connect your device to the <strong>same school network</strong> as the board.</p>'+
@@ -184,7 +184,7 @@ const topics = {
  step('If the message comes back, save any open work. Swipe down from the top of the board, tap the onscreen <strong>Power</strong> icon beside the gear and choose <strong>Restart</strong> if available.'),
  step('Choose <strong>Teacher</strong>, check that the board is online and retry '+link('sign-in','school sign-in')+'. If it happens again or you can’t restart, show the error to your school technology staff. Avoid a factory reset.'))+
  head('I can’t sign in or I don’t know the PIN')+'<p>On the lock screen, tap the arrow beside the account name and '+link('lock','choose Teacher')+'. If the <strong>Teacher profile</strong> is missing or the PIN is unfamiliar, contact your school technology staff.</p>'+
- head('The keyboard or mouse isn’t responding')+'<p>Check both power switches and the battery tabs. '+batteryTip+' Move the '+link('keyboard','USB receiver')+' to the other USB 3.0 port on the board. If students are present, wait until the physical keyboard works or the room is empty before entering your PIN.</p>'+
+ head('The keyboard or mouse isn’t responding')+'<p>Check both power switches and the battery tabs. The MK270 keyboard takes <strong>2 AAA</strong> batteries and the mouse takes <strong>1 AA</strong>. Move the '+link('keyboard','USB receiver')+' to the other USB 3.0 port on the board. If students are present, wait until the physical keyboard works or the room is empty before entering your PIN.</p>'+
  head('My phone or tablet can’t find the board')+'<p>Open <strong>Newline Cast</strong> on the board and check that both devices are on the same network. Follow the steps for '+link('apple','iPhone or iPad')+' or '+link('android','Android')+'.</p>'+
  head('My computer isn’t showing')+'<p>Wake the computer. Check '+link('cables','where the cables connect')+' and '+link('computer','choose the matching Source')+' on the board.</p>'+
  head('The screen is stuck')+'<p>If you froze the picture, hold the '+link('freeze','Brightness button')+' for three seconds to unfreeze it.</p>'+

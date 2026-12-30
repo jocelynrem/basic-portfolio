@@ -20,7 +20,7 @@ h3{font-size:1.125rem;letter-spacing:-.016em}
 .brand{gap:.78rem}
 .brand-mark,.brand-mark svg{display:block;flex:none}
 .name{font-size:1.4rem;letter-spacing:-.04em;white-space:nowrap}
-.subbrand{font-size:1.05rem;line-height:1.25;padding-left:1rem;margin-left:.22rem;color:var(--muted);border-left:1px solid #cdd6e3}
+
 nav{gap:1.6rem}
 .top-action,.btn,.task,.shortcuts a,.topic-bottom a{text-decoration:none;font-weight:700}
 .top-action{gap:8px;color:#34445e;font-size:.95rem;min-height:44px}
@@ -70,17 +70,17 @@ footer a{color:inherit}
  .setup{padding:28px 3.5%;min-height:206px}.copy{width:60%}.copy p{font-size:1.02rem}.btn{padding:10px 15px}.scene img{right:4%}.shortcuts{gap:12px}.shortcuts a{font-size:.95rem;gap:8px}nav{gap:1rem}
 }
 @media(max-width:850px){
- .brand{display:grid;grid-template-columns:auto 1fr;gap:1px 10px;line-height:1}.brand-mark{grid-row:span 2}.subbrand{margin:0;padding:0;border:0;font-size:.875rem}.name{font-size:1.21rem}
+ .brand{gap:10px;line-height:1}.name{font-size:1.21rem}
  .setup{min-height:192px}.actions{gap:10px;margin-top:20px}.btn{padding:10px 14px}.signextra{display:none}.tile{width:2.9rem;height:2.9rem}.tasks{gap:12px}.task{gap:12px}.chev{width:17px}.text span{font-size:.925rem}.shortcuts{grid-template-columns:repeat(2,1fr)}.shortcuts a{font-size:1rem;padding:15px 18px;justify-content:flex-start;min-height:58px;gap:13px}
 }
 @media(max-width:700px){
- .wrap{width:calc(100% - 36px)}.top{min-height:72px;gap:4px}.brand{gap:1px 9px}.brand-mark svg{width:35px;height:35px}.name{font-size:1.1rem}.subbrand{font-size:.8125rem}nav{gap:.78rem}.top-action{font-size:.9rem;gap:6px}.help-wide{display:none}.help-small{display:inline}.print-link{padding:0 10px;min-height:40px}
+ .wrap{width:calc(100% - 36px)}.top{min-height:72px;gap:4px}.brand{gap:1px 9px}.brand-mark svg{width:35px;height:35px}.name{font-size:1.1rem}nav{gap:.78rem}.top-action{font-size:.9rem;gap:6px}.help-wide{display:none}.help-small{display:inline}.print-link{padding:0 10px;min-height:40px}
  h1{font-size:1.72rem}h2{font-size:1.33rem}.setup{margin-top:19px;border-radius:16px;padding:23px;min-height:0}.copy{width:100%}.copy p{width:61%;margin-top:7px;font-size:1rem;line-height:1.4}.actions{margin-top:17px}.scene img{width:33%;height:54%;top:10%;right:3%}.swirl{top:-22%;right:-20%}.dots{display:none}
  .topic-section{margin-top:24px}.topic-section h2{margin-bottom:12px}.tasks{grid-template-columns:1fr;gap:10px}.task{padding:16px;min-height:88px;border-radius:13px;gap:14px}.text span{margin-top:3px}.text strong{font-size:1.08rem}.shortcuts{gap:10px}.shortcuts a{font-size:.96rem}
  footer.wrap{font-size:.82rem;margin-top:28px;gap:15px;padding:18px 0 23px}
 }
 @media(max-width:510px){
- .wrap{width:calc(100% - 30px)}.print-link{padding:0 6px;border:0;box-shadow:none}.print-long{display:none}nav{gap:10px}
+ .wrap{width:calc(100% - 30px)}.print-link{padding:0 6px;border:0;box-shadow:none}nav{gap:10px}
  .setup{padding:20px 17px 17px}.copy h1{font-size:clamp(1.22rem,5.35vw,1.55rem);width:67%}.copy p{font-size:.965rem;width:65%}.scene img{top:10%;width:34%;right:2%;height:48%}.swirl{height:92%;width:auto;right:-21%;top:-23%;box-shadow:0 0 0 20px #d4e5ff87,0 0 0 40px #d9e9ff6b}
  .btn{flex:1;padding-inline:6px;font-size:.95rem;min-height:45px}.btn .icon{margin-right:7px;width:18px}
  .task{gap:12px;padding:14px 12px;min-height:84px}.text strong{font-size:1.045rem}.text span{font-size:.9rem}.tile{width:2.75rem;height:2.75rem}.tile .icon{width:1.55rem;height:1.55rem}
@@ -182,7 +182,12 @@ dialog{scrollbar-width:thin;scrollbar-color:#bdcbe3 transparent}
 article a[href^="#"]{display:inline-block;max-width:100%;vertical-align:bottom}
 .diagram[data-picture="toolbar"] .detail-image{width:14%}
 #viewer:has(.toolbar-expanded) .detail-image{width:10%;max-width:48px}
-@media(max-width:345px){.print-link>span{display:none}.print-link{justify-content:center;min-width:34px}nav{gap:3px}}
+.print-link{white-space:nowrap}
+@media(max-width:510px){
+ .top{flex-wrap:wrap;padding-block:10px;row-gap:6px}
+ .top nav{flex:1 1 100%;justify-content:space-between;gap:8px}
+ .print-link{padding:0 10px;border:1px solid #d2dbe8}
+}
 /* Setup sequence and classroom privacy guidance. */
 .setup .actions{gap:10px;flex-wrap:wrap}
 .setup .btn{padding-inline:16px}
