@@ -1,6 +1,6 @@
 'use strict';
 const $ = (selector, root = document) => root.querySelector(selector);
-const icon = name => '<svg class="icon" aria-hidden="true"><use href="newline-guide/assets/controls.svg#'+name+'"/></svg>';
+const icon = name => name==='MirrorScreen'||name==='CastScreen' ? '<svg class="icon" aria-hidden="true"><use href="#'+name+'"/></svg>' : '<svg class="icon" aria-hidden="true"><use href="newline-guide/assets/controls.svg#'+name+'"/></svg>';
 const tile = (name,color='blue') => '<span class="tile '+color+'">'+icon(name)+'</span>';
 const step = (content,visual='') => '<li><div>'+content+'</div>'+visual+'</li>';
 const steps = (...items) => '<ol>'+items.join('')+'</ol>';
@@ -42,6 +42,7 @@ const details = {
  power:frontView('Power',[0]),home:frontView('Home',[2]),brightness:frontView('Brightness',[3]),
  volume:frontView('Volume',[4]),sound:frontView('Brightness and volume',[3,4]),
  controls:frontView('Front buttons',[]),
+ cast:app('Newline Cast','Bottom row on Home',872,745),
  drive:app('Drive','Top row of apps',1082,552),
  settings:app('Settings','Gear on the Home screen',1082,648),
  source:app('Source','Middle row of apps',977,648),
@@ -68,7 +69,28 @@ const pressHome = () => step('Press the <strong>Home</strong> button with the ho
 const privacy = () => '<div class="privacy compact">'+icon('ShieldCheck')+'<div><p>When students are present, <strong>enter your PIN only on the physical keyboard.</strong> Keep your keystrokes out of view.</p><p>Anyone at the unlocked board can access your email and Google Drive while you’re signed in. '+link('lock','Lock the board')+' when you step away.</p></div></div>';
 const selectTeacher=()=>step('On the lock screen, check the account name on the left. If it says <strong>Owner</strong> or <strong>Sub</strong>, tap the <strong>down arrow</strong> beside it.',picture('arrow'))+
  step('Choose <strong>Teacher</strong>. If Teacher is already selected, go straight to the PIN.',picture('teacher'));
+const batteryTip = 'If needed, replace the batteries in the Logitech MK270 keyboard (<strong>2 AAA</strong>) or mouse (<strong>1 AA</strong>). If you have a rechargeable model, charge it before use.';
+const castStart = () =>
+ '<div class="privacy compact">'+icon('ShieldCheck')+'<p><strong>Before sharing,</strong> turn on Do Not Disturb and close private apps. Students can see anything that appears on the mirrored screen.</p></div>'+
+ '<p>Connect your device to the <strong>same school network</strong> as the board.</p>'+
+ '<p>On the board, press <strong>Home</strong>. Tap <strong>Newline Cast</strong> (sometimes called <strong>Screen Sharing</strong>). Leave it open and look for your room name.</p>'+picture('cast');
+const castHelp = android => '<details class="cast-help"><summary>Can’t find the board?</summary>'+
+ '<p>Check that Wi-Fi is on and Newline Cast is still open. Look for the <strong>room name</strong> shown on your board. The session number is for the DisplayNote app.</p>'+
+ (android?'<p>If your device has only <strong>Smart View</strong>, the board may not appear. If your school provides <strong>DisplayNote</strong>, open it, enter the session ID on the board and your name, then tap <strong>Connect</strong>. Choose <strong>Present</strong> if asked, then <strong>Share my screen</strong> and <strong>Start now</strong>.</p>':'<p>If <strong>Screen Mirroring</strong> is missing, check the other pages in Control Center. If you can edit the controls, add Screen Mirroring.</p>')+
+ '<p>School network settings can limit sharing. Ask your school technology staff if your device can connect, or '+link('computer','use a computer and the HDMI cable')+'.</p></details>';
 const topics = {
+ apple:{title:'Mirror an iPhone or iPad',symbol:'MirrorScreen',color:'rose',body:()=>castStart()+
+ head('On your iPhone or iPad')+steps(
+ step('Swipe down from the <strong>top-right corner</strong> to open <strong>Control Center</strong>. On an iPhone with a Home button, swipe up from the bottom instead.'),
+ step('Tap <strong>Screen Mirroring</strong> <span class="cast-inline">'+icon('MirrorScreen')+'</span> (two overlapping rectangles).'),
+ step('Choose your <strong>room name</strong>. If the board shows an <strong>AirPlay passcode</strong>, enter it on your device. Open your lesson.'))+
+ '<div class="cast-stop"><strong>Stop sharing</strong><p>Open Control Center, tap <strong>Screen Mirroring</strong>, then <strong>Stop Mirroring</strong>.</p></div>'+castHelp(false)},
+ android:{title:'Mirror an Android device',symbol:'CastScreen',color:'green',body:()=>castStart()+
+ head('On your Android phone or tablet')+steps(
+ step('Swipe down from the top to open <strong>Quick Settings</strong>. Swipe down again to see more controls.'),
+ step('Tap <strong>Cast</strong> <span class="cast-inline">'+icon('CastScreen')+'</span> or <strong>Screen Cast</strong>. Some Samsung devices use <strong>Smart View</strong>.'),
+ step('Choose your <strong>room name</strong>. If asked, choose one app for privacy or your entire screen to mirror everything. Tap <strong>Start now</strong> if prompted.'))+
+ '<div class="cast-stop"><strong>Stop sharing</strong><p>Swipe down and tap <strong>Disconnect</strong> in the Cast notification. You can also reopen <strong>Screen Cast</strong> or <strong>Smart View</strong> and tap <strong>Disconnect</strong>.</p></div>'+castHelp(true)},
  lock:{title:'Lock & unlock the board',symbol:'LockKeyhole',color:'purple',
  body:()=>head('Lock before you step away')+
  '<p>First, '+link('pin','create your own PIN')+' for the <strong>Teacher</strong> profile.</p>'+
@@ -84,7 +106,7 @@ const topics = {
  body:()=>steps(
   step('<div class="receiver-intro"><p>Find the small <strong>USB receiver</strong> in the Logitech MK270 box. One receiver connects both the keyboard and mouse.</p><img src="newline-guide/assets/receiver.webp" alt="Small USB receiver with a short black cap and a silver plug"></div>'),
   step('Plug it into <strong>either blue rectangular port labeled USB 3.0</strong> on the lower left edge of the board, beside HDMI. The square Touch 1 port is for the touch cable.',picture('receiver')),
-  step('Remove any battery tabs. Switch the keyboard <strong>on</strong> at the top right and the mouse <strong>on</strong> underneath.'),
+  step('Remove any battery tabs. Switch the keyboard <strong>on</strong> at the top right and the mouse <strong>on</strong> underneath. '+batteryTip),
   step('With the board on, move the mouse and look for the pointer. Once you reach the Home screen, test the keyboard by typing a word in the search bar, then clear it.')
  )+privacy()
  },
@@ -162,14 +184,15 @@ const topics = {
  step('If the message comes back, save any open work. Swipe down from the top of the board, tap the onscreen <strong>Power</strong> icon beside the gear and choose <strong>Restart</strong> if available.'),
  step('Choose <strong>Teacher</strong>, check that the board is online and retry '+link('sign-in','school sign-in')+'. If it happens again or you can’t restart, show the error to your school technology staff. Avoid a factory reset.'))+
  head('I can’t sign in or I don’t know the PIN')+'<p>On the lock screen, tap the arrow beside the account name and '+link('lock','choose Teacher')+'. If the <strong>Teacher profile</strong> is missing or the PIN is unfamiliar, contact your school technology staff.</p>'+
- head('The keyboard or mouse isn’t responding')+'<p>Check both power switches and the battery tabs. Move the '+link('keyboard','USB receiver')+' to the other USB 3.0 port on the board. If students are present, wait until the physical keyboard works or the room is empty before entering your PIN.</p>'+
+ head('The keyboard or mouse isn’t responding')+'<p>Check both power switches and the battery tabs. '+batteryTip+' Move the '+link('keyboard','USB receiver')+' to the other USB 3.0 port on the board. If students are present, wait until the physical keyboard works or the room is empty before entering your PIN.</p>'+
+ head('My phone or tablet can’t find the board')+'<p>Open <strong>Newline Cast</strong> on the board and check that both devices are on the same network. Follow the steps for '+link('apple','iPhone or iPad')+' or '+link('android','Android')+'.</p>'+
  head('My computer isn’t showing')+'<p>Wake the computer. Check '+link('cables','where the cables connect')+' and '+link('computer','choose the matching Source')+' on the board.</p>'+
  head('The screen is stuck')+'<p>If you froze the picture, hold the '+link('freeze','Brightness button')+' for three seconds to unfreeze it.</p>'+
  head('Touch isn’t working')+'<p>If touch works on Home but not on the computer, check the '+link('cables','USB Touch or USB-C connection')+'.</p><p>If you see <strong>“The touch function is locked!”</strong> on the board, hold the <strong>Volume</strong> button for three seconds to turn touch back on.</p>'+picture('volume')+
  head('I can’t hear my lesson')+'<p>Check the '+link('sound','board volume')+' and make sure the video and computer aren’t muted.</p>'+
  note('If your screen looks different or you still need help, contact your school’s digital integration facilitator or technology staff.')
  },
- resources:{title:'Manuals & image credits',symbol:'BookOpen',body:()=>'<p>The lock screen photos show the Teacher profile on a school board. The other screens, icons and hardware details come from Newline’s guides. Some board views combine those images. The USB receiver is illustrated. App positions and menus can vary by school setup.</p><ul class="resources"><li><a href="https://newline-interactive.com/wp-content/uploads/2026/06/720310153A-User-Manual_26QULT_3588_newline_EN_V02_US.pdf#page=75">Newline Q Ultra user manual – Quick Settings and Lockdown (pp. 68–69)</a></li><li><a href="https://support.google.com/android/answer/2668665?hl=en">Google’s help for an unresponsive Android app</a></li><li><a href="https://newline-interactive.com/wp-content/uploads/2026/06/Q-Ultra-Series-Quick-Start-Guide.pdf">Newline Q Ultra illustrated quick start (PDF)</a></li><li><a href="https://newline-interactive.com/wp-content/uploads/2026/04/360150146A-QSG_26Q-ULT_3588_newline_EN_V01_US.pdf">Newline Q Ultra front buttons and connections (PDF)</a></li><li><a href="https://www.logitech.com/assets/51191/2/wireless-combo-mk270-setup-guide.pdf">Logitech MK270 keyboard and mouse setup (PDF)</a></li><li><a href="https://support.google.com/android/answer/9079129?hl=en">Google’s screen lock instructions</a></li></ul><p>Guide icons by <a href="newline-guide/assets/lucide-license.txt">Lucide</a>. Typeface by <a href="newline-guide/fonts/OFL.txt">DM Sans</a>.</p>'}
+ resources:{title:'Manuals & image credits',symbol:'BookOpen',body:()=>'<p>The lock screen photos show the Teacher profile on a school board. The other screens, icons and hardware details come from Newline’s guides. Some board views combine those images. The USB receiver is illustrated. App positions and menus can vary by school setup.</p><ul class="resources"><li><a href="https://support.apple.com/en-us/102661">Apple screen mirroring and AirPlay</a></li><li><a href="https://support.displaynote.com/hc/en-us/articles/360017850218-Present-to-Montage-using-Google-Cast">DisplayNote and Google Cast</a></li><li><a href="https://support.google.com/pixelphone/answer/2865484?hl=en">Google Cast on Pixel phones</a></li><li><a href="https://support.displaynote.com/hc/en-us/articles/360017849998-Present-to-Montage-from-an-Android-phone">DisplayNote app for Android</a></li><li><a href="https://newline-interactive.com/wp-content/uploads/2026/06/720310153A-User-Manual_26QULT_3588_newline_EN_V02_US.pdf#page=75">Newline Q Ultra user manual – Quick Settings and Lockdown (pp. 68–69)</a></li><li><a href="https://support.google.com/android/answer/2668665?hl=en">Google’s help for an unresponsive Android app</a></li><li><a href="https://newline-interactive.com/wp-content/uploads/2026/06/Q-Ultra-Series-Quick-Start-Guide.pdf">Newline Q Ultra illustrated quick start (PDF)</a></li><li><a href="https://newline-interactive.com/wp-content/uploads/2026/04/360150146A-QSG_26Q-ULT_3588_newline_EN_V01_US.pdf">Newline Q Ultra front buttons and connections (PDF)</a></li><li><a href="https://www.logitech.com/assets/51191/2/wireless-combo-mk270-setup-guide.pdf">Logitech MK270 keyboard and mouse setup (PDF)</a></li><li><a href="https://support.google.com/android/answer/9079129?hl=en">Google’s screen lock instructions</a></li></ul><p>Guide icons by <a href="newline-guide/assets/lucide-license.txt">Lucide</a>. Typeface by <a href="newline-guide/fonts/OFL.txt">DM Sans</a>.</p>'}
 };
 const guide=$('#guide'),viewer=$('#viewer'),article=$('#steps');
 let origin=null;

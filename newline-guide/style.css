@@ -241,3 +241,15 @@ article h3+ol{margin-top:15px}
 .protect .lock-link{min-height:44px;margin:0}
 .protect .lock-link .icon{width:1.15rem;height:1.15rem}
 @media(max-width:700px){.privacy.protect{padding:13px 14px;margin-top:18px}}
+
+/* Wireless screen sharing */
+.rose{--mirror-bg:#ffe9f0;background:var(--mirror-bg);color:#ac3266}
+.green{background:#e4f5e6;color:#267044}
+.cast-inline{display:inline-flex;vertical-align:middle;color:var(--blue);margin:0 2px}
+.cast-inline .icon{height:1.35em;width:1.35em}
+.cast-stop{background:#eaf5f0;border-radius:13px;padding:14px 18px}
+.cast-stop>strong{color:#13624e}
+.cast-stop p{margin-top:3px}
+.cast-help{margin-top:12px}
+.cast-help summary{cursor:pointer;color:var(--blue);font-weight:bold;padding:12px 0}
+.cast-help p{font-size:1rem}

@@ -7,12 +7,22 @@
   <meta name="theme-color" content="#ffffff">
   <meta name="description" content="A visual guide for Moore County Schools teachers. Sign in, lock your Newline Q Ultra, unlock the Teacher account and display lessons.">
   <title>Newline Q Ultra Quick Start</title>
-  <link rel="stylesheet" href="newline-guide/style.css?v=6">
+  <link rel="stylesheet" href="newline-guide/style.css?v=8">
   <link rel="preload" href="newline-guide/fonts/DMSans_700Bold.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="newline-guide/assets/display.webp" as="image">
-  <script defer src="newline-guide/guide.js?v=7"></script>
+  <script defer src="newline-guide/guide.js?v=8"></script>
 </head>
 <body>
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <symbol id="MirrorScreen" viewBox="0 0 24 24">
+      <rect x="1.5" y="4" width="15" height="11" rx="2.2"/>
+      <rect x="7.5" y="9" width="15" height="11" rx="2.2" fill="var(--mirror-bg,white)"/>
+    </symbol>
+    <symbol id="CastScreen" viewBox="0 0 24 24">
+      <path d="M2 8V5.8C2 4.8 2.8 4 3.8 4h16.4c1 0 1.8.8 1.8 1.8v12.4c0 1-.8 1.8-1.8 1.8H14M2 11a9 9 0 0 1 9 9M2 15a5 5 0 0 1 5 5"/>
+      <circle cx="2.7" cy="19.3" r="1.45" fill="currentColor" stroke="none"/>
+    </symbol>
+  </svg>
   <header class="mast">
     <div class="wrap top">
       <div class="brand">
@@ -22,7 +32,7 @@
       </div>
       <nav aria-label="Guide resources">
         <a href="#help" class="top-action"><svg class="icon"><use href="newline-guide/assets/controls.svg#CircleHelp"/></svg><span class="help-wide">Troubleshooting</span><span class="help-small">Help</span></a>
-        <a href="newline-guide/Newline-Q-Ultra-Teacher-Guide.pdf?v=7" target="_blank" rel="noopener" class="top-action print-link" aria-label="Print guide (one-page PDF)"><svg class="icon"><use href="newline-guide/assets/controls.svg#Printer"/></svg><span>Print<span class="print-long"> guide</span></span></a>
+        <a href="newline-guide/Newline-Q-Ultra-Teacher-Guide.pdf?v=8" target="_blank" rel="noopener" class="top-action print-link" aria-label="Print guide (one-page PDF)"><svg class="icon"><use href="newline-guide/assets/controls.svg#Printer"/></svg><span>Print<span class="print-long"> guide</span></span></a>
       </nav>
     </div>
   </header>
@@ -61,6 +71,16 @@
           <span class="tile orange"><svg class="icon"><use href="newline-guide/assets/controls.svg#PencilLine"/></svg></span>
           <span class="text"><strong>Mark up a lesson</strong><span>Write over a slide, website, or document</span></span>
           <svg class="chev icon"><use href="newline-guide/assets/controls.svg#ChevronRight"/></svg>
+        </a>
+        <a class="task" href="#apple">
+          <span class="tile rose"><svg class="icon" aria-hidden="true"><use href="#MirrorScreen"/></svg></span>
+          <span class="text"><strong>Mirror an iPhone or iPad</strong><span>Share your screen with AirPlay</span></span>
+          <svg class="chev icon" aria-hidden="true"><use href="newline-guide/assets/controls.svg#ChevronRight"/></svg>
+        </a>
+        <a class="task" href="#android">
+          <span class="tile green"><svg class="icon" aria-hidden="true"><use href="#CastScreen"/></svg></span>
+          <span class="text"><strong>Mirror an Android device</strong><span>Cast from a phone or tablet</span></span>
+          <svg class="chev icon" aria-hidden="true"><use href="newline-guide/assets/controls.svg#ChevronRight"/></svg>
         </a>
       </div>
     </section>
