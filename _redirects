@@ -1,0 +1,6 @@
+# Newline: replace the live files in place. Keep previous links as redirects only.
+/newline-guide/Newline-Q-Ultra-Teacher-Guide.pdf /newline-guide/quick-start/Newline-Q-Ultra-Teacher-Guide.pdf 301
+/newline-guide/guide.js /newline-guide/quick-start.js 301
+/newline-guide/style.css /newline-guide/quick-start.css 301
+/newline-guide/quick-start-v9.js /newline-guide/quick-start.js 301
+/newline-guide/quick-start-v9.css /newline-guide/quick-start.css 301
