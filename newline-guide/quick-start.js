@@ -196,11 +196,20 @@ const topics = {
  sound:{title:'Volume & brightness',symbol:'Volume2',color:'orange',
  body:()=>'<p>Find the two buttons on the right end of the controls along the bottom of your board.</p>'+picture('sound')+head('Adjust the volume')+'<p>Press the <strong>speaker</strong> button briefly. Use the volume control that appears. If the room is still quiet, check the volume on your computer or video.</p>'+head('Adjust the brightness')+'<p>Press the <strong>sun</strong> button briefly and adjust the brightness on screen.</p>'+note('Holding either button for three seconds does something different. The sun freezes the picture and the speaker turns touch on or off.')
  },
- toolbar:{title:'Buttons & toolbar',symbol:'SlidersHorizontal',
- body:()=>toolbarHelp()+head('Front buttons')+picture('controls')+'<p>From left to right, the buttons are <strong>Power</strong>, <strong>Settings</strong>, <strong>Home</strong>, <strong>Brightness</strong> and <strong>Volume</strong>. Press Home to return to the apps on the board.</p>'+head('Side toolbar')+'<p>Look along either edge of the screen. If the toolbar is collapsed to a white circle, tap it to show the icons.</p>'+picture('toolbar')+
- '<div class="toolbar-list">'+[
- [21,'Sources','Press and hold for input options.'],[73,'Home','Return to the board’s Home screen.'],[124,'Annotation',link('annotate','Write on your lesson')+'.'],[177,'Whiteboard',link('whiteboard','Open a blank page')+'.'],[229,'White circle','Show or hide the toolbar.'],[282,'Quick Access','Find Classroom Tools and the '+link('timer','timer')+'.'],[332,'Sound','Adjust audio settings.'],[385,'Running apps','Switch between open apps.'],[437,'Back','Return to the previous screen.']
- ].map(([y,t,msg])=>'<div><span>'+photo('toolbar-icons',79,483,26,y-22,48,45)+'</span><p><strong>'+t+'</strong> '+msg+'</p></div>').join('')+'</div>'
+ toolbar:{title:'Side toolbar buttons',symbol:'SlidersHorizontal',
+ body:()=>'<p>On either side of the board, the buttons run from top to bottom in this order.</p>'+toolbarHelp()+
+ '<div class="toolbar-list" role="list">'+[
+ [21,'OPS','Switch to the optional computer installed inside the board. If your board has no built-in computer module, skip this button.'],
+ [73,'Home','Return to the board’s Home screen.'],
+ [124,'Annotation',link('annotate','Write over a slide or website')+'. Tap again to take a screenshot and stop writing.'],
+ [177,'Whiteboard',link('whiteboard','Open the whiteboard')+' to write or draw on a blank page.'],
+ [229,'White circle','Collapse the toolbar to a single circle. Tap the circle again to show the buttons.'],
+ [282,'Quick Access','Open the toolbox for app shortcuts and classroom tools like the '+link('timer','timer')+'.'],
+ [334,'Dashboard','Use the sliders icon to open sound and picture settings, including brightness and contrast.'],
+ [386,'App switcher','See open apps. Tap one to switch to it, or swipe it up or down to close it.'],
+ [437,'Back','Return to the previous screen or exit the current app.']
+ ].map(([y,t,msg])=>'<div role="listitem"><span>'+photo('toolbar-icons',79,483,27,Math.max(0,y-23),47,47)+'</span><p><strong>'+t+'</strong> '+msg+'</p></div>').join('')+'</div>'+
+ head('Where to look')+picture('toolbar')+head('Front buttons')+picture('controls')+'<p>From left to right, the buttons are <strong>Power</strong>, <strong>Settings</strong>, <strong>Home</strong>, <strong>Brightness</strong> and <strong>Volume</strong>. Press Home to return to the apps on the board.</p>'
  },
  help:{title:'Troubleshooting',symbol:'CircleHelp',
  body:()=>head(toolbarQuestion)+toolbarSteps()+head('“Android Setup isn’t responding”')+
