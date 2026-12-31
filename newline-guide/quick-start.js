@@ -95,6 +95,13 @@ const castHelp = android => '<details class="cast-help"><summary>Can’t find th
  '<p>Check that Wi-Fi is on and Newline Cast is still open. Look for the <strong>room name</strong> shown on your board. The session number is for the DisplayNote app.</p>'+
  (android?'<p>If your device has only <strong>Smart View</strong>, the board may not appear. If your school provides <strong>DisplayNote</strong>, open it, enter the session ID on the board and your name, then tap <strong>Connect</strong>. Choose <strong>Present</strong> if asked, then <strong>Share my screen</strong> and <strong>Start now</strong>.</p>':'<p>If <strong>Screen Mirroring</strong> is missing, check the other pages in Control Center. If you can edit the controls, add Screen Mirroring.</p>')+
  '<p>School network settings can limit sharing. Ask your school technology staff if your device can connect, or '+link('computer','use a computer and the HDMI cable')+'.</p></details>';
+const toolbarQuestion = 'Missing the side menus?';
+const toolbarSteps = () => steps(
+ step('From the Home screen, swipe <strong>down once</strong> from the top edge to open Quick Settings.'),
+ step('Swipe <strong>left across the buttons</strong> to see the second page. The two dots below the buttons show which page you’re on.'),
+ step('Check <strong>Toolbar Left</strong> and <strong>Toolbar Right</strong>. Tap any that say <strong>Off</strong> so both say <strong>On</strong>.'),
+ step('Swipe up to close Quick Settings. Look along both edges of the screen for the menus.'));
+const toolbarHelp = () => '<details class="cast-help"><summary>'+toolbarQuestion+'</summary>'+toolbarSteps()+'</details>';
 const topics = {
  apple:{title:'Mirror an iPhone or iPad',symbol:'MirrorScreen',color:'rose',body:()=>castStart()+
  head('On your iPhone or iPad')+steps(
@@ -166,13 +173,13 @@ const topics = {
  note('These boards run Android apps. For a program that runs only on your computer, '+link('computer','show your computer screen')+'.')
  },
  whiteboard:{title:'Use the whiteboard',symbol:'Presentation',color:'purple',
- body:()=>steps(step('Tap the pink <strong>Whiteboard</strong> icon on the side toolbar.',picture('whiteboard')),
+ body:()=>toolbarHelp()+steps(step('Tap the pink <strong>Whiteboard</strong> icon on the side toolbar.',picture('whiteboard')),
  step('Tap the <strong>pen</strong> at the bottom. Write with your finger or the stylus. Use the <strong>eraser</strong> to remove marks.',picture('whitepens')),
  step('Tap <strong>+</strong> near the bottom right for a new page. Tap the page controls beside it to return to an earlier page.'))+
  note('To write on a slide or website you already have open, use '+link('annotate','Annotation')+'.')
  },
  annotate:{title:'Mark up a lesson',symbol:'PencilLine',color:'orange',
- body:()=>'<p>First, open the slide, document, or website you want to write on.</p>'+steps(
+ body:()=>toolbarHelp()+'<p>First, open the slide, document, or website you want to write on.</p>'+steps(
  step('Tap the red <strong>Annotation</strong> icon on the side toolbar.',picture('annotation')),
  step('Choose the <strong>pen</strong> or <strong>highlighter</strong> at the bottom and write over your lesson. Choose the <strong>cursor</strong> at the left to interact with the lesson again.',picture('markpens')),
  step('Tap the red <strong>Annotation</strong> icon again to save a screenshot and exit. Your original file stays the same.'))
@@ -190,13 +197,13 @@ const topics = {
  body:()=>'<p>Find the two buttons on the right end of the controls along the bottom of your board.</p>'+picture('sound')+head('Adjust the volume')+'<p>Press the <strong>speaker</strong> button briefly. Use the volume control that appears. If the room is still quiet, check the volume on your computer or video.</p>'+head('Adjust the brightness')+'<p>Press the <strong>sun</strong> button briefly and adjust the brightness on screen.</p>'+note('Holding either button for three seconds does something different. The sun freezes the picture and the speaker turns touch on or off.')
  },
  toolbar:{title:'Buttons & toolbar',symbol:'SlidersHorizontal',
- body:()=>head('Front buttons')+picture('controls')+'<p>From left to right, the buttons are <strong>Power</strong>, <strong>Settings</strong>, <strong>Home</strong>, <strong>Brightness</strong> and <strong>Volume</strong>. Press Home to return to the apps on the board.</p>'+head('Side toolbar')+'<p>Look along either edge of the screen. If the toolbar is collapsed to a white circle, tap it to show the icons.</p>'+picture('toolbar')+
+ body:()=>toolbarHelp()+head('Front buttons')+picture('controls')+'<p>From left to right, the buttons are <strong>Power</strong>, <strong>Settings</strong>, <strong>Home</strong>, <strong>Brightness</strong> and <strong>Volume</strong>. Press Home to return to the apps on the board.</p>'+head('Side toolbar')+'<p>Look along either edge of the screen. If the toolbar is collapsed to a white circle, tap it to show the icons.</p>'+picture('toolbar')+
  '<div class="toolbar-list">'+[
  [21,'Sources','Press and hold for input options.'],[73,'Home','Return to the board’s Home screen.'],[124,'Annotation',link('annotate','Write on your lesson')+'.'],[177,'Whiteboard',link('whiteboard','Open a blank page')+'.'],[229,'White circle','Show or hide the toolbar.'],[282,'Quick Access','Find Classroom Tools and the '+link('timer','timer')+'.'],[332,'Sound','Adjust audio settings.'],[385,'Running apps','Switch between open apps.'],[437,'Back','Return to the previous screen.']
  ].map(([y,t,msg])=>'<div><span>'+photo('toolbar-icons',79,483,26,y-22,48,45)+'</span><p><strong>'+t+'</strong> '+msg+'</p></div>').join('')+'</div>'
  },
  help:{title:'Troubleshooting',symbol:'CircleHelp',
- body:()=>head('“Android Setup isn’t responding”')+
+ body:()=>head(toolbarQuestion)+toolbarSteps()+head('“Android Setup isn’t responding”')+
  steps(step('Tap <strong>Close app</strong>. Try signing in again and verify your sign-in on <strong>your phone</strong>.'),
  step('If the message comes back, save any open work. Swipe down from the top of the board, tap the onscreen <strong>Power</strong> icon beside the gear and choose <strong>Restart</strong> if available.'),
  step('Choose <strong>Teacher</strong>, check that the board is online and retry '+link('sign-in','school sign-in')+'. If it happens again or you can’t restart, show the error to your school technology staff. Avoid a factory reset.'))+
