@@ -85,6 +85,7 @@ const pressHome = () => step('Press the <strong>Home</strong> button with the ho
 const privacy = () => '<div class="privacy compact">'+icon('ShieldCheck')+'<div><p>When students are present, <strong>enter your PIN only on the physical keyboard.</strong> Keep your keystrokes out of view.</p><p>Anyone at the unlocked board can access your email and Google Drive while you’re signed in. '+link('lock','Lock the board')+' when you step away.</p></div></div>';
 const selectTeacher=()=>step('On the lock screen, check the account name on the left. If it says <strong>Owner</strong> or <strong>Sub</strong>, tap the <strong>down arrow</strong> beside it.',picture('arrow'))+
  step('Choose <strong>Teacher</strong>. If Teacher is already selected, go straight to the PIN.',picture('teacher'));
+const hdmiNote = 'The included HDMI cable carries picture and sound only. <strong>The separate USB cable needed for touch was not provided.</strong>';
 const batteryTip = 'Check the batteries or charge rechargeable devices.';
 const castStart = () =>
  '<div class="privacy compact">'+icon('ShieldCheck')+'<p><strong>Before sharing,</strong> turn on Do Not Disturb and close private apps. Students can see anything that appears on the mirrored screen.</p></div>'+
@@ -121,7 +122,7 @@ const topics = {
  title:'Connect the keyboard and mouse',symbol:'Keyboard',next:['sign-in','Sign in to the board'],
  body:()=>steps(
   step('<div class="receiver-intro"><p>Find the small <strong>USB receiver</strong> in the Logitech MK270 box. One receiver connects both the keyboard and mouse.</p><img src="newline-guide/assets/receiver.webp" alt="Small USB receiver with a short black cap and a silver plug"></div>'),
-  step('On the lower left front of the board, plug the receiver into <strong>either blue rectangular USB 3.0 port</strong>. The square <strong>Touch 1</strong> port is for the touch cable.',picture('receiver')),
+  step('On the lower left front of the board, plug the receiver into <strong>either blue rectangular USB 3.0 port</strong>. The square <strong>Touch 1</strong> port is for a separate USB touch cable (not provided).',picture('receiver')),
   step('Remove any battery tabs. Switch the keyboard <strong>on</strong> at the top right and the mouse <strong>on</strong> underneath. '+batteryTip),
   step('With the board on, move the mouse and look for the pointer. Once you reach the Home screen, test the keyboard by typing a word in the search bar, then clear it.')
  )+privacy()
@@ -148,15 +149,15 @@ const topics = {
  note('Your PIN is separate from your Google password. If a setting is missing or you’re asked for an unfamiliar PIN, contact your school technology staff.')
  },
  computer:{title:'Show my computer',symbol:'Laptop',next:['cables','Check the cables'],
- body:()=>'<p>The included <strong>HDMI cable</strong> is a backup for connecting your computer. Store it when you don’t need it.</p>'+steps(step('Wake your computer and make sure it’s connected to the board. '+link('cables','See the cable connections')+'.'),pressHome(),
+ body:()=>'<p>'+hdmiNote+' Use your computer’s mouse or trackpad to control the lesson.</p>'+steps(step('Wake your computer and make sure it’s connected to the board. '+link('cables','See the cable connections')+'.'),pressHome(),
  step('Tap <strong>Source</strong> on the Home screen.',picture('source')),
  step('Tap the <strong>HDMI</strong> or <strong>USB-C</strong> input that lights up in white. If more than one is lit, match the label beside your cable.'),
  step('Open the lesson on your computer. You should see it on the board.'))+
- note('If the picture appears but touch doesn’t work, check the USB Touch cable for HDMI or use a USB-C cable that supports both video and data.')
+ note('For touch control with USB-C, use a cable that supports both video and data.')
  },
  cables:{title:'Check the cables',symbol:'Cable',next:['computer','Show my computer'],
  body:()=>'<p>Use the connection that matches your computer. Tap a photo to see all the front ports.</p>'+head('HDMI and USB Touch')+
- '<p>The black cable in the photo is the <strong>HDMI</strong> backup for picture and sound. To control your computer by touch, also connect the USB touch cable to the square blue <strong>Touch 1</strong> port just to its left. Store the HDMI cable when you don’t need it.</p>'+picture('hdmi')+
+ '<p>'+hdmiNote+'</p><p>The black cable in the photo is your HDMI backup. Store it when you don’t need it. If you have a USB touch cable, connect it from your computer to the square blue <strong>Touch 1</strong> port just left of HDMI.</p>'+picture('hdmi')+
  head('USB-C')+'<p>Look for the oval <strong>Type-C</strong> port just to the right of the two blue USB 3.0 ports. Use a <strong>USB-C</strong> cable that supports video and data for both picture and touch.</p>'+picture('usb')
  },
  apps:{title:'Open a lesson on the board',symbol:'FolderOpen',color:'teal',
@@ -204,7 +205,7 @@ const topics = {
  head('My phone or tablet can’t find the board')+'<p>Open <strong>Newline Cast</strong> on the board and check that both devices are on the same network. Follow the steps for '+link('apple','iPhone or iPad')+' or '+link('android','Android')+'.</p>'+
  head('My computer isn’t showing')+'<p>Wake the computer. Check '+link('cables','where the cables connect')+' and '+link('computer','choose the matching Source')+' on the board.</p>'+
  head('The screen is stuck')+'<p>If you froze the picture, hold the '+link('freeze','Brightness button')+' for three seconds to unfreeze it.</p>'+
- head('Touch isn’t working')+'<p>If touch works on Home but not on the computer, check the '+link('cables','USB Touch or USB-C connection')+'.</p><p>If you see <strong>“The touch function is locked!”</strong> on the board, hold the <strong>Volume</strong> button for three seconds to turn touch back on.</p>'+picture('volume')+
+ head('Touch isn’t working')+'<p>'+hdmiNote+' Use your computer’s mouse or trackpad. For USB-C, '+link('cables','check the cable connection')+'.</p><p>If you see <strong>“The touch function is locked!”</strong> on the board, hold the <strong>Volume</strong> button for three seconds to turn touch back on.</p>'+picture('volume')+
  head('I can’t hear my lesson')+'<p>Check the '+link('sound','board volume')+' and make sure the video and computer aren’t muted.</p>'+
  note('If your screen looks different or you still need help, contact your school’s digital integration facilitator or technology staff.')
  },
