@@ -16,7 +16,8 @@ const home = (...p)=>photo('annotate',1536,1187,...p);
 const front = () => photo('front-buttons',958,320,382,149,178,26);
 const face = () => '<span class="screen">'+home(296,421,944,387)+'</span>';
 const buttons = '<span class="bezel-controls">'+front()+'</span>';
-const ports = '<span class="bezel-ports">'+photo('hdmi',465,235,91,91,273,39)+'</span>';
+const inputs = (...bounds) => photo('front-inputs.webp',1536,2048,...bounds);
+const ports = '<span class="bezel-ports">'+inputs(326,933,1030,174)+'</span>';
 const bar = type => type==='white'?photo('whiteboard-tools',1320,625,71,375,1168,45):photo('annotation-tools',1030,675,35,524,948,33);
 const highlight = ([x,y,w,h]) => '<span class="locator" style="left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%"></span>';
 const board = (type,marks) => {
@@ -35,6 +36,18 @@ const frontView = (name,indices)=>({
 const spot = (x,y,w=7.8,h=13.8) => [50+(x-768)*97.1/944,47.75+(y-614.5)*97.1*1.66/944,w,h];
 const app = (label,where,x,y) => ({label,where,marks:[spot(x,y)],detail:home(x-42,y-39,84,87)});
 const side = (label,y,screenY) => ({label,where:'Side toolbar',marks:[spot(1226,screenY,5.7,7.6)],detail:photo('toolbar-icons',79,483,21,y-28,58,56)});
+// The overview and the zoomed view share one photo. All boxes use its original pixels.
+const inputView = (label, crop, target, description) => {
+ const frame = ([x,y,w,h]) => {
+  const [left,top,right,bottom] = target;
+  return focusDetail(inputs(x,y,w,h), [
+    (left+right-2*x)*50/w,(top+bottom-2*y)*50/h,
+    (right-left)*100/w,(bottom-top)*100/h
+  ]);
+ };
+ return {label,where:'Lower left edge',marks:[[10.5,96.7,14,10]],wide:true,
+  detail:frame(crop), row:'<div role="img" aria-label="'+description+'">'+frame([247,802,1170,470])+'</div>'};
+};
 const details = {
  shade:{label:'Power beside the gear',where:'Quick Settings',type:'shade',marks:[[45.45,78.9,7.2,12.6]],wide:true,detail:focusDetail(photo('quick-settings.png',912,504,319,393,124,61),[76,50,30,62])},
  arrow:{label:'Tap the down arrow',where:'Lock screen',whole:accountView('account-arrow.webp',[39.3,63.3,7.8,10]),wide:true,detail:focusDetail(photo('account-arrow.webp',2048,1536,375,846,511,153),[83.8,50,14.8,47])},
@@ -51,9 +64,12 @@ const details = {
  circle:{label:'White circle',where:'Either edge of the screen',marks:[spot(309,691,6,10),spot(1226,683,6,10)],detail:home(296,673,34,36)},
  toolbar:{label:'Side toolbar',where:'Right edge shown',marks:[[96.9,59.3,6.8,39]],detail:photo('toolbar-icons',79,483,20,0,59,467)},
  whiteboard:side('Whiteboard',175,661),annotation:side('Annotation',123,638),quick:side('Quick Access',282,708),
- receiver:{label:'Use either USB 3.0 port',where:'Lower left edge',marks:[[10.5,96.7,14,10]],wide:true,detail:photo('hdmi',465,235,193,51,100,91)},
- hdmi:{label:'USB Touch and HDMI',where:'Lower left edge',marks:[[10.5,96.7,14,10]],wide:true,detail:photo('hdmi',465,235,53,42,155,108)},
- usb:{label:'USB-C',where:'Lower left edge',marks:[[10.5,96.7,14,10]],wide:true,detail:photo('usb-c',475,220,208,35,185,110)},
+ receiver:inputView('Use either USB 3.0 port',[654,889,468,283],[716,967,1058,1118],
+  'The two blue rectangular USB 3.0 ports are between the HDMI cable and the oval USB-C port.'),
+ hdmi:inputView('Touch 1 and HDMI',[230,819,536,421],[316,908,711,1170],
+  'The square blue Touch 1 port is immediately left of the connected HDMI cable.'),
+ usb:inputView('USB-C (Type-C)',[964,902,366,273],[1048,984,1240,1124],
+  'The oval Type-C port is between the USB 3.0 ports and the round microphone jack.'),
  whitepens:{label:'Whiteboard tools',where:'Bottom of the whiteboard',type:'white',marks:[[48.5,90.5,90,9]],wide:true,detail:photo('whiteboard-tools',1320,625,338,369,431,59),key:'Pen, highlighter, AI pen, shape, lasso, fill, eraser and clear',full:photo('whiteboard-tools',1320,625,63,12,1185,523)},
  markpens:{label:'Annotation tools',where:'Bottom of the screen',type:'mark',marks:[[50,90.5,91,9]],wide:true,detail:photo('annotation-tools',1030,675,360,523,272,33),key:'Pen, highlighter, lasso, eraser, clear, undo and redo',full:photo('annotate',1536,1187,296,804,944,262)}
 };
@@ -105,7 +121,7 @@ const topics = {
  title:'Connect the keyboard and mouse',symbol:'Keyboard',next:['sign-in','Sign in to the board'],
  body:()=>steps(
   step('<div class="receiver-intro"><p>Find the small <strong>USB receiver</strong> in the Logitech MK270 box. One receiver connects both the keyboard and mouse.</p><img src="newline-guide/assets/receiver.webp" alt="Small USB receiver with a short black cap and a silver plug"></div>'),
-  step('Plug it into <strong>either blue rectangular port labeled USB 3.0</strong> on the lower left edge of the board, beside HDMI. The square Touch 1 port is for the touch cable.',picture('receiver')),
+  step('On the lower left front of the board, plug the receiver into <strong>either blue rectangular USB 3.0 port</strong>. The square <strong>Touch 1</strong> port is for the touch cable.',picture('receiver')),
   step('Remove any battery tabs. Switch the keyboard <strong>on</strong> at the top right and the mouse <strong>on</strong> underneath. '+batteryTip),
   step('With the board on, move the mouse and look for the pointer. Once you reach the Home screen, test the keyboard by typing a word in the search bar, then clear it.')
  )+privacy()
@@ -139,9 +155,9 @@ const topics = {
  note('If the picture appears but touch doesn’t work, check the USB Touch cable for HDMI or use a USB-C cable that supports both video and data.')
  },
  cables:{title:'Check the cables',symbol:'Cable',next:['computer','Show my computer'],
- body:()=>'<p>Use the connection that matches your computer. The pictures show the ports on the front of the board.</p>'+head('HDMI and USB Touch')+
- '<p>The included <strong>HDMI cable</strong> is a backup for picture and sound. Store it when you don’t need it. Connect the matching <strong>USB Touch</strong> cable to control the computer from the board. Match the numbers, such as HDMI 1 and Touch 1.</p>'+picture('hdmi')+
- head('USB-C')+'<p>Connect a <strong>USB-C</strong> cable that carries video and data for both picture and touch. A charging-only cable won’t display your computer.</p>'+picture('usb')
+ body:()=>'<p>Use the connection that matches your computer. Tap a photo to see all the front ports.</p>'+head('HDMI and USB Touch')+
+ '<p>The black cable in the photo is the <strong>HDMI</strong> backup for picture and sound. To control your computer by touch, also connect the USB touch cable to the square blue <strong>Touch 1</strong> port just to its left. Store the HDMI cable when you don’t need it.</p>'+picture('hdmi')+
+ head('USB-C')+'<p>Look for the oval <strong>Type-C</strong> port just to the right of the two blue USB 3.0 ports. Use a <strong>USB-C</strong> cable that supports video and data for both picture and touch.</p>'+picture('usb')
  },
  apps:{title:'Open a lesson on the board',symbol:'FolderOpen',color:'teal',
  body:()=>steps(pressHome(),step('Tap <strong>Drive</strong> to find a file, <strong>Slides</strong> for a presentation, or <strong>Chrome</strong> for a website.',picture('apps')),
@@ -192,7 +208,7 @@ const topics = {
  head('I can’t hear my lesson')+'<p>Check the '+link('sound','board volume')+' and make sure the video and computer aren’t muted.</p>'+
  note('If your screen looks different or you still need help, contact your school’s digital integration facilitator or technology staff.')
  },
- resources:{title:'Manuals & image credits',symbol:'BookOpen',body:()=>'<p>The lock screen photos show the Teacher profile on a school board. The other screens, icons and hardware details come from Newline’s guides. Some board views combine those images. The USB receiver is illustrated. App positions and menus can vary by school setup.</p><ul class="resources"><li><a href="https://support.apple.com/en-us/102661">Apple screen mirroring and AirPlay</a></li><li><a href="https://support.displaynote.com/hc/en-us/articles/360017850218-Present-to-Montage-using-Google-Cast">DisplayNote and Google Cast</a></li><li><a href="https://support.google.com/pixelphone/answer/2865484?hl=en">Google Cast on Pixel phones</a></li><li><a href="https://support.displaynote.com/hc/en-us/articles/360017849998-Present-to-Montage-from-an-Android-phone">DisplayNote app for Android</a></li><li><a href="https://newline-interactive.com/wp-content/uploads/2026/06/720310153A-User-Manual_26QULT_3588_newline_EN_V02_US.pdf#page=75">Newline Q Ultra user manual – Quick Settings and Lockdown (pp. 68–69)</a></li><li><a href="https://support.google.com/android/answer/2668665?hl=en">Google’s help for an unresponsive Android app</a></li><li><a href="https://newline-interactive.com/wp-content/uploads/2026/06/Q-Ultra-Series-Quick-Start-Guide.pdf">Newline Q Ultra illustrated quick start (PDF)</a></li><li><a href="https://newline-interactive.com/wp-content/uploads/2026/04/360150146A-QSG_26Q-ULT_3588_newline_EN_V01_US.pdf">Newline Q Ultra front buttons and connections (PDF)</a></li><li><a href="https://www.logitech.com/assets/51191/2/wireless-combo-mk270-setup-guide.pdf">Logitech MK270 keyboard and mouse setup (PDF)</a></li><li><a href="https://support.google.com/android/answer/9079129?hl=en">Google’s screen lock instructions</a></li></ul><p>Guide icons by <a href="newline-guide/assets/lucide-license.txt">Lucide</a>. Typeface by <a href="newline-guide/fonts/OFL.txt">DM Sans</a>.</p>'}
+ resources:{title:'Manuals & image credits',symbol:'BookOpen',body:()=>'<p>The front ports and lock screen were photographed on a school board. Other screens, icons and hardware details come from Newline’s guides. Some board views combine those images. The USB receiver is illustrated. App positions and menus can vary by school setup.</p><ul class="resources"><li><a href="https://support.apple.com/en-us/102661">Apple screen mirroring and AirPlay</a></li><li><a href="https://support.displaynote.com/hc/en-us/articles/360017850218-Present-to-Montage-using-Google-Cast">DisplayNote and Google Cast</a></li><li><a href="https://support.google.com/pixelphone/answer/2865484?hl=en">Google Cast on Pixel phones</a></li><li><a href="https://support.displaynote.com/hc/en-us/articles/360017849998-Present-to-Montage-from-an-Android-phone">DisplayNote app for Android</a></li><li><a href="https://newline-interactive.com/wp-content/uploads/2026/06/720310153A-User-Manual_26QULT_3588_newline_EN_V02_US.pdf#page=75">Newline Q Ultra user manual – Quick Settings and Lockdown (pp. 68–69)</a></li><li><a href="https://support.google.com/android/answer/2668665?hl=en">Google’s help for an unresponsive Android app</a></li><li><a href="https://newline-interactive.com/wp-content/uploads/2026/06/Q-Ultra-Series-Quick-Start-Guide.pdf">Newline Q Ultra illustrated quick start (PDF)</a></li><li><a href="https://newline-interactive.com/wp-content/uploads/2026/04/360150146A-QSG_26Q-ULT_3588_newline_EN_V01_US.pdf">Newline Q Ultra front buttons and connections (PDF)</a></li><li><a href="https://www.logitech.com/assets/51191/2/wireless-combo-mk270-setup-guide.pdf">Logitech MK270 keyboard and mouse setup (PDF)</a></li><li><a href="https://support.google.com/android/answer/9079129?hl=en">Google’s screen lock instructions</a></li></ul><p>Guide icons by <a href="newline-guide/assets/lucide-license.txt">Lucide</a>. Typeface by <a href="newline-guide/fonts/OFL.txt">DM Sans</a>.</p>'}
 };
 const guide=$('#guide'),viewer=$('#viewer'),article=$('#steps');
 let origin=null;
@@ -224,7 +240,7 @@ function closeGuide(){
 function enlarge(k){
  const d=details[k];
  $('#viewer-title').textContent=d.label;
- $('#magnified').innerHTML=(k==='toolbar'?'<div class="toolbar-expanded">'+pair(k)+'</div>':pair(k))+(d.full?'<div class="reference"><div>'+d.full+'</div></div><p>Scroll across the image to see all the tools.</p>':'');
+ $('#magnified').innerHTML=d.row || (k==='toolbar'?'<div class="toolbar-expanded">'+pair(k)+'</div>':pair(k))+(d.full?'<div class="reference"><div>'+d.full+'</div></div><p>Scroll across the image to see all the tools.</p>':'');
  viewer.showModal();viewer.scrollTop=0;
 }
 document.addEventListener('click',e=>{
