@@ -258,3 +258,19 @@ article h3+ol{margin-top:15px}
 .cast-help{margin-top:12px}
 .cast-help summary{cursor:pointer;color:var(--blue);font-weight:bold;padding:12px 0}
 .cast-help p{font-size:1rem}
+
+.guide-search{margin:20px 0}
+.search-field{display:flex;align-items:center;gap:12px;padding:0 16px;border:1px solid #bdcde2;border-radius:14px;background:var(--pale);color:var(--blue)}
+.search-field:focus-within{outline:2px solid var(--blue);background:white}
+.search-field input{flex:1;min-width:0;font:inherit;height:50px;background:transparent;color:var(--ink);border:0;outline:none}
+.search-field input::placeholder{color:var(--muted)}
+.search-field input::-webkit-search-cancel-button{display:none}
+#reset-search{font-weight:bold;min-height:44px}
+#search-count:not(:empty){margin:16px 0 6px;color:var(--muted)}
+#matches a{display:flex;align-items:center;gap:13px;padding:12px 6px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink)}
+#matches a:hover{background:var(--pale)}
+#matches .tile{width:40px;height:40px;border-radius:11px}
+#matches .tile .icon{width:23px;height:23px}
+#matches strong{font-size:1.05rem}
+#matches .text span{font-size:.94rem;margin-top:2px}
+.guide-search+.setup{margin-top:20px}
