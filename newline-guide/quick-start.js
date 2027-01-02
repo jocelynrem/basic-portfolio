@@ -281,3 +281,65 @@ document.addEventListener('click',e=>{
 guide.addEventListener('cancel',event=>{event.preventDefault();closeGuide()});
 window.addEventListener('popstate',render);
 render();
+
+const searchInput = $('#find-topic');
+if(searchInput){
+ const hints = {
+  keyboard:['USB receiver, batteries and power switches','wireless mouse dongle charging'],
+  'sign-in':['Teacher profile and Google verification','login log in account phone'],
+  pin:['Set up a screen lock for your profile','create pin code password'],
+  lock:['Lockdown and returning to the Teacher profile','unlock walk away privacy'],
+  computer:['Connect a laptop and choose the right input','chromebook hdmi usb c macbook source'],
+  cables:['HDMI, USB-C and the cable for touch control','hdmi cable no touch touchscreen ports'],
+  apps:['Find your files, slides and Google Drive','gmail email browser chrome'],
+  apple:['Share your screen with AirPlay','apple phone tablet cast wireless wifi screen mirroring'],
+  android:['Share your screen with Cast or Smart View','samsung phone tablet wireless wifi screen mirroring'],
+  whiteboard:['Pens, erasers and new pages','white board draw writing'],
+  annotate:['Write over slides or websites and save a screenshot','annotation pen highlighter draw'],
+  freeze:['Keep the current picture on the board','pause unfreeze'],
+  timer:['Find the countdown in Classroom Tools','clock toolbox'],
+  sound:['Adjust the speakers or screen brightness','audio mute dim loud sound'],
+  toolbar:['Restore missing side menus and identify each button','missing side menu sidebar icons toolbar left right ops dashboard quick settings'],
+  help:['Sign-in errors, missing profiles and connection problems','android setup popup error forgot pin teacher profile missing not responding'],
+  resources:['Newline reference guides and credits','manual pdf']
+ };
+ const clean = value=>value.toLowerCase().replace(/['’]/g,'').replace(/wi-fi/g,'wifi').replace(/usb[ -]?c\b/g,'usbc').replace(/[^a-z0-9]+/g,' ').trim();
+ const index=Object.entries(topics).map(([key,item])=>{
+  const [summary,aliases]=hints[key]||['',''];
+  const template=document.createElement('template');
+  template.innerHTML=item.body();
+  return {key,item,summary,fields:[item.title,summary+' '+aliases,template.content.textContent].map(clean)};
+ });
+ const results=$('#matches'),clear=$('#reset-search'),status=$('#search-count');
+ function search(){
+  const query=clean(searchInput.value);
+  results.replaceChildren();
+  status.textContent='';
+  clear.hidden=!searchInput.value;
+  if(!query)return;
+  const tokens=query.split(' ').filter(w=>!['how','can','do','i','a','an','my','to','the','is','on','in','get','for','with','where','are','you','board'].includes(w));
+  const words=tokens.length?tokens:[query];
+  const ranked=index.map(row=>{
+   const scores=words.map(w=>{
+    const field=row.fields.findIndex(f=>f.split(' ').some(v=>v.startsWith(w)));
+    return [9,6,1][field]||0;
+   });
+   return {...row,score:scores.every(Boolean)?scores.reduce((a,b)=>a+b,0):0};
+  }).filter(row=>row.score).sort((a,b)=>b.score-a.score);
+  status.textContent=ranked.length ? ranked.length+' matching topic'+(ranked.length===1?'':'s') : 'No matches. Try a shorter search, like “PIN” or “HDMI”.';
+  for(const {key,item,summary} of ranked){
+   const a=document.createElement('a');
+   a.href='#'+key;
+   a.innerHTML=tile(item.symbol,item.color)+'<span class="text"><strong>'+item.title+'</strong><span>'+summary+'</span></span>';
+   results.append(a);
+  }
+ }
+ function reset(){searchInput.value='';search();searchInput.focus()}
+ clear.addEventListener('click',reset);
+ searchInput.addEventListener('input',search);
+ searchInput.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){e.preventDefault();reset()}
+  if(e.key==='Enter'&&!e.isComposing){e.preventDefault();results.firstElementChild?.click()}
+ });
+ search();
+}
