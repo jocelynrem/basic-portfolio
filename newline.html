@@ -10,10 +10,10 @@
   <link rel="icon" type="image/png" sizes="32x32" href="newline-guide/assets/favicon-32.png">
   <link rel="icon" type="image/svg+xml" sizes="any" href="newline-guide/assets/favicon.svg">
   <link rel="apple-touch-icon" sizes="180x180" href="newline-guide/assets/apple-touch-icon.png">
-  <link rel="stylesheet" href="newline-guide/quick-start.css">
+  <link rel="stylesheet" href="newline-guide/quick-start.css?v=16">
   <link rel="preload" href="newline-guide/fonts/DMSans_700Bold.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="newline-guide/assets/display.webp" as="image">
-  <script defer src="newline-guide/quick-start.js?v=15"></script>
+  <script defer src="newline-guide/quick-start.js?v=16"></script>
 </head>
 <body>
   <svg width="0" height="0" aria-hidden="true" style="position:absolute">
@@ -39,6 +39,15 @@
     </div>
   </header>
   <main class="wrap">
+    <div class="guide-search" role="search">
+      <div class="search-field">
+        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+        <input id="find-topic" type="search" aria-label="Search the guide" placeholder="Search the guide" autocomplete="off" enterkeyhint="search" aria-controls="matches">
+        <button id="reset-search" hidden>Clear</button>
+      </div>
+      <p role="status" id="search-count"></p>
+      <div id="matches"></div>
+    </div>
     <section class="setup" aria-labelledby="start">
       <div class="scene" aria-hidden="true"><div class="swirl"></div><div class="dots"></div><img src="newline-guide/assets/display.webp" alt="" fetchpriority="high"></div>
       <div class="copy">
